@@ -1,0 +1,44 @@
+From e60a860e501f8fdbfaebda2ee982f9cbc68fc15f Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Fri, 11 Dec 2026 15:48:30 +0100
+Subject: [PATCH 6/6] docs(local): record the current Dependabot baseline
+
+- 286 open alerts on the fork default branch: 4 critical, 105 high, 143 medium, 34 low.
+---
+ CHANGELOG_PASWOLF.md | 4 ++--
+ PASWOLF_UPGRADE.md   | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/CHANGELOG_PASWOLF.md b/CHANGELOG_PASWOLF.md
+index 0bc2dd12e..8d98ac11f 100644
+--- a/CHANGELOG_PASWOLF.md
++++ b/CHANGELOG_PASWOLF.md
+@@ -31,8 +31,8 @@ replaces them.
+ 
+ - Dependency gate: `just audit` requires zero critical vulnerabilities and zero
+   high runtime vulnerabilities, plus a clean `govulncheck`.
+-- Baseline inherited from upstream at this tag: 285 open Dependabot alerts
+-  (4 critical, 104 high, 143 medium, 34 low) — 284 npm, 1 Go (`chi`). Critical
++- Baseline inherited from upstream at this tag: 286 open Dependabot alerts
++  (4 critical, 105 high, 143 medium, 34 low) — 285 npm, 1 Go (`chi`). Critical
+   fixes are tracked as local commits, not folded into unrelated changes.
+ 
+ ### Fork workflow
+diff --git a/PASWOLF_UPGRADE.md b/PASWOLF_UPGRADE.md
+index f61e11d0a..063ff94a3 100644
+--- a/PASWOLF_UPGRADE.md
++++ b/PASWOLF_UPGRADE.md
+@@ -172,8 +172,8 @@ Dev-only highs and mediums are accepted explicitly in
+ smallest patch-level bumps; use `pnpm.overrides` only for transitive packages
+ that no direct dependency can move. Regenerate lockfiles, never hand-edit them.
+ 
+-Baseline at the first fork tag: 285 open Dependabot alerts (4 critical, 104
+-high, 143 medium, 34 low); 284 npm, 1 Go (`chi`).
++Baseline at the first fork tag: 286 open Dependabot alerts (4 critical, 105
++high, 143 medium, 34 low); 285 npm, 1 Go (`chi`).
+ 
+ ## Docker and Helm consumers
+ 
+-- 
+2.56.1
+
