@@ -1,7 +1,7 @@
 From 11dd6d836db784c7b6679256d2e97c805aad9c60 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 15:45:47 +0100
-Subject: [PATCH 3/3] chore(local): add fork sync and release tooling
+Subject: [PATCH 3/5] chore(local): add fork sync and release tooling
 
 - justfile mirrors the vigolium fork workflow: rebase onto the newest upstream release tag, tag, export and verify the patch series, then build locally.
 - Docker compose override and Helm values overlay point the self-hosted stack at ghcr.io/paswolf images.
