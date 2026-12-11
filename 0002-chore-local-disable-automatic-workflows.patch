@@ -1,0 +1,195 @@
+From ea6cbc319389b264b07a912547299006702c702b Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Fri, 11 Dec 2026 15:44:50 +0100
+Subject: [PATCH 2/3] chore(local): disable automatic workflows
+
+- Every workflow is manual dispatch only; promote-release keeps workflow_call.
+- No push, pull_request, or schedule trigger can start a run in this fork.
+---
+ .github/workflows/ci.yml                    | 24 ++++++-------------
+ .github/workflows/composio-spec-drift.yml   |  2 --
+ .github/workflows/migration-numbers.yml     | 17 +++-----------
+ .github/workflows/mobile-verify.yml         | 26 ++-------------------
+ .github/workflows/openclaw-config-smoke.yml |  2 --
+ .github/workflows/release.yml               | 14 +++++------
+ 6 files changed, 18 insertions(+), 67 deletions(-)
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index e508453e5..9e2054d6d 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -1,26 +1,16 @@
+ name: CI
+ 
+ on:
+-  push:
+-    branches: [main]
+-  pull_request:
+-    branches: [main]
+-  schedule:
+-    - cron: "23 3 * * *"
+   workflow_dispatch:
+ 
+-# Only a PR's runs supersede each other. A push filters paths against the
+-# commit just before it, so a cancelled main run's scope is never re-checked
+-# and a breaking commit lands green (MUL-8798). A shared group is not enough
+-# either: with cancel-in-progress off, a new run still cancels a pending one,
+-# so every non-PR run gets its own group.
++# With cancel-in-progress off, a new run still cancels a pending one, so every
++# manual run gets its own group.
+ concurrency:
+   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+ 
+ jobs:
+-  # PRs and main pushes use the same paths. Scheduled/manual runs validate all
+-  # scopes, including platform stress tests, without charging every merge for them.
++  # Manual runs validate all scopes, including platform stress tests.
+   changes:
+     runs-on: ubuntu-latest
+     permissions:
+@@ -56,12 +46,12 @@ jobs:
+ 
+       - name: Filter paths
+         id: filter
+-        if: github.event_name == 'pull_request' || github.event_name == 'push'
++        if: github.event_name == 'pull_request'
+         uses: dorny/paths-filter@v3
+         with:
+-          # Pushes compare before/head SHAs. PRs use the pull-request file API;
+-          # paths-filter ignores base/ref for pull_request events.
+-          base: ${{ github.event_name == 'push' && github.event.before || github.base_ref }}
++          # PRs use the pull-request file API; paths-filter ignores base/ref
++          # for pull_request events.
++          base: ${{ github.base_ref }}
+           ref: ${{ github.sha }}
+           filters: .github/ci-paths.json
+ 
+diff --git a/.github/workflows/composio-spec-drift.yml b/.github/workflows/composio-spec-drift.yml
+index d2c43712b..94263358e 100644
+--- a/.github/workflows/composio-spec-drift.yml
++++ b/.github/workflows/composio-spec-drift.yml
+@@ -9,8 +9,6 @@ name: Composio spec drift
+ 
+ on:
+   workflow_dispatch:
+-  schedule:
+-    - cron: "41 3 * * *"
+ 
+ permissions:
+   contents: read
+diff --git a/.github/workflows/migration-numbers.yml b/.github/workflows/migration-numbers.yml
+index 525031fc7..f72daf561 100644
+--- a/.github/workflows/migration-numbers.yml
++++ b/.github/workflows/migration-numbers.yml
+@@ -3,23 +3,12 @@ name: Migration numbers
+ # A PR's CI checks migration numbers only against the main it was pushed onto.
+ # When main later gains a migration with the same number, nothing conflicts
+ # textually and the PR stays green; merging it turns main red (MUL-9832).
+-# Pull requests get the check as usual; every push that adds migrations to
+-# main re-checks all open PRs and posts the result as a commit status on each
+-# PR head, so a stale green turns red before anyone merges it.
++# A manual dispatch re-checks all open PRs and posts the result as a commit
++# status on each PR head, so a stale green turns red before anyone merges it.
+ on:
+-  pull_request:
+-    branches: [main]
+-    paths:
+-      - "server/migrations/**"
+-      - "scripts/check-migration-numbers.mjs"
+-      - ".github/workflows/migration-numbers.yml"
+-  push:
+-    branches: [main]
+-    paths:
+-      - "server/migrations/**"
+   workflow_dispatch:
+ 
+-# A newer main supersedes an older sweep: it re-checks every open PR anyway.
++# A newer sweep supersedes an older one: it re-checks every open PR anyway.
+ concurrency:
+   group: ${{ github.workflow }}-${{ github.event.pull_request.number || 'open-prs' }}
+   cancel-in-progress: true
+diff --git a/.github/workflows/mobile-verify.yml b/.github/workflows/mobile-verify.yml
+index 3e7e8cbc3..262555946 100644
+--- a/.github/workflows/mobile-verify.yml
++++ b/.github/workflows/mobile-verify.yml
+@@ -21,31 +21,9 @@ name: Mobile Verify
+ # selected, otherwise frontend-quality handles docs/mobile-only changes.
+ 
+ on:
+-  push:
+-    branches: [main]
+-    paths:
+-      - "apps/mobile/**"
+-      - "packages/core/**"
+-      - "packages/views/agents/components/tabs/test-fixtures/server-failure-reasons.json"
+-      - "package.json"
+-      - "pnpm-lock.yaml"
+-      - "pnpm-workspace.yaml"
+-      - "turbo.json"
+-      - ".github/workflows/mobile-verify.yml"
+-  pull_request:
+-    branches: [main]
+-    paths:
+-      - "apps/mobile/**"
+-      - "packages/core/**"
+-      - "packages/views/agents/components/tabs/test-fixtures/server-failure-reasons.json"
+-      - "package.json"
+-      - "pnpm-lock.yaml"
+-      - "pnpm-workspace.yaml"
+-      - "turbo.json"
+-      - ".github/workflows/mobile-verify.yml"
++  workflow_dispatch:
+ 
+-# Same rule as ci.yml: the push path filter only sees the commits in that
+-# push, so a cancelled main run would never be re-checked.
++# Same concurrency rule as ci.yml.
+ concurrency:
+   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+diff --git a/.github/workflows/openclaw-config-smoke.yml b/.github/workflows/openclaw-config-smoke.yml
+index 49a7bc529..4072ac454 100644
+--- a/.github/workflows/openclaw-config-smoke.yml
++++ b/.github/workflows/openclaw-config-smoke.yml
+@@ -2,8 +2,6 @@ name: OpenClaw config compatibility smoke
+ 
+ on:
+   workflow_dispatch:
+-  schedule:
+-    - cron: "17 6 * * 1"
+ 
+ permissions:
+   contents: read
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index 554cdb8ee..ec3f58305 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -1,19 +1,17 @@
+ name: Release
+ 
++# Manual only: pushing a tag must not start a release. Dispatch against the
++# tag ref so GITHUB_REF_NAME and every checkout resolve to the tag, e.g.
++# gh workflow run release.yml --ref vX.Y.Z
+ on:
+-  push:
+-    tags:
+-      # GitHub Actions uses glob patterns here, not regex. Match versioned
+-      # tags broadly at the trigger layer, then enforce strict semver below.
+-      - "v*.*.*"
+-      - "!v*-dirty*"
++  workflow_dispatch:
+ 
+ permissions:
+   contents: write
+   packages: write
+ 
+-# Deleting and recreating a tag can enqueue multiple runs for the same ref.
+-# Serialize them so publishers never race while replacing same-name assets.
++# Re-dispatching a tag can enqueue multiple runs for the same ref. Serialize
++# them so publishers never race while replacing same-name assets.
+ concurrency:
+   group: release-${{ github.ref }}
+   cancel-in-progress: false
+-- 
+2.56.1
+

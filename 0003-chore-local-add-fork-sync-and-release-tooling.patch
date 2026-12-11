@@ -1,0 +1,656 @@
+From 11dd6d836db784c7b6679256d2e97c805aad9c60 Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Fri, 11 Dec 2026 15:45:47 +0100
+Subject: [PATCH 3/3] chore(local): add fork sync and release tooling
+
+- justfile mirrors the vigolium fork workflow: rebase onto the newest upstream release tag, tag, export and verify the patch series, then build locally.
+- Docker compose override and Helm values overlay point the self-hosted stack at ghcr.io/paswolf images.
+- Contract test fails if any workflow regains an automatic trigger.
+- PASWOLF_UPGRADE.md documents the procedure; CHANGELOG_PASWOLF.md tracks per-tag changes.
+---
+ CHANGELOG_PASWOLF.md                       |  45 ++++
+ PASWOLF_UPGRADE.md                         | 208 ++++++++++++++++
+ deploy/helm/multica/values-paswolf.yaml    |  15 ++
+ docker-compose.paswolf.yml                 |  18 ++
+ justfile                                   | 262 +++++++++++++++++++++
+ scripts/paswolf-workflow-triggers.test.mjs |  45 ++++
+ 6 files changed, 593 insertions(+)
+ create mode 100644 CHANGELOG_PASWOLF.md
+ create mode 100644 PASWOLF_UPGRADE.md
+ create mode 100644 deploy/helm/multica/values-paswolf.yaml
+ create mode 100644 docker-compose.paswolf.yml
+ create mode 100644 justfile
+ create mode 100644 scripts/paswolf-workflow-triggers.test.mjs
+
+diff --git a/CHANGELOG_PASWOLF.md b/CHANGELOG_PASWOLF.md
+new file mode 100644
+index 000000000..0bc2dd12e
+--- /dev/null
++++ b/CHANGELOG_PASWOLF.md
+@@ -0,0 +1,45 @@
++# paswolf changelog
++
++Changes this fork carries on top of upstream. Sections are named after the fork
++tags (`v<upstream-release>-paswolf.<n>`) and describe observable behaviour, not
++the implementation. Upstream's release notes remain upstream's; this file never
++replaces them.
++
++## v0.15.0-paswolf.1 — base `v0.15.0`
++
++### Added
++
++- Fork build and sync tooling: `justfile`, `PASWOLF_UPGRADE.md`, and the
++  generated patch series in `paswolf/multica-patches`.
++- `scripts/paswolf-workflow-triggers.test.mjs`: fails when any workflow regains
++  a `push`, `pull_request`, or `schedule` trigger.
++- `docker-compose.paswolf.yml`: override that points the self-hosted stack at
++  `ghcr.io/paswolf/multica-{backend,web,collab}`.
++- `deploy/helm/multica/values-paswolf.yaml`: Helm overlay for the same images.
++- `docs/security-review-claudi.md` and `docs/security-review-deepseek.md`:
++  static reviews of telemetry, exfiltration surfaces, and broader posture.
++
++### Changed
++
++- Every GitHub Actions workflow is manual dispatch only. `promote-release.yml`
++  keeps `workflow_call` because the manual `release.yml` invokes it. No push,
++  PR-branch synchronize, tag, or scheduled event starts a run.
++- Releases are built locally (`just release`); upstream release artifacts and
++  upstream CI/CD are never consumed.
++
++### Security
++
++- Dependency gate: `just audit` requires zero critical vulnerabilities and zero
++  high runtime vulnerabilities, plus a clean `govulncheck`.
++- Baseline inherited from upstream at this tag: 285 open Dependabot alerts
++  (4 critical, 104 high, 143 medium, 34 low) — 284 npm, 1 Go (`chi`). Critical
++  fixes are tracked as local commits, not folded into unrelated changes.
++
++### Fork workflow
++
++- New fork documentation lives in new files (`PASWOLF_UPGRADE.md`,
++  `CHANGELOG_PASWOLF.md`); upstream files are not used as a scratchpad.
++- The only upstream files edited are the workflow trigger blocks required to
++  disable automatic runs.
++- Fork tags use `-paswolf.<n>` so they never collide with upstream tags, and
++  CLI self-update intentionally ignores them.
+diff --git a/PASWOLF_UPGRADE.md b/PASWOLF_UPGRADE.md
+new file mode 100644
+index 000000000..f61e11d0a
+--- /dev/null
++++ b/PASWOLF_UPGRADE.md
+@@ -0,0 +1,208 @@
++# Upgrading this fork to a new upstream release
++
++`local/stable` is the only branch built from. It carries every fork change as
++ordinary commits stacked on the newest upstream **release tag**, so a build is
++reproducible and a moving `upstream/main` never leaks into a release. Upstream
++files are edited only where fork behaviour requires it (the GitHub Actions
++triggers); everything else is a new file.
++
++Companion files: `CHANGELOG_PASWOLF.md` (what changes per fork tag) and this
++runbook (how to move the stack). Upstream's own release runbook
++(`.github/RELEASING.md`) describes upstream CI; this fork builds locally and
++runs workflows only by hand.
++
++## What lives where
++
++| ref | what it is |
++| --- | --- |
++| `upstream/main` | upstream branch; `just sync` refreshes it |
++| `main` | pristine upstream mirror. Never commit here; `just reset-main` resets it |
++| `local/stable` | **the stack**: every fork patch in order on the newest upstream release tag. Fork default branch and the only build source |
++| `backup/pre-<release>` | free rollback ref; create one before every upgrade |
++| fork tags | `v<upstream-release>-paswolf.<n>` on the stack tip |
++| `../multica-patches` | generated `git format-patch` series. Never hand-edit |
++
++The base is the newest tag reachable from `upstream/main`
++(`git describe --tags --abbrev=0 upstream/main`), not `main`. When upstream has
++unreleased fixes you need, cherry-pick them as a named local commit and note it
++in the changelog instead of moving the base.
++
++## Version scheme and updates
++
++Fork tags look like `v0.15.0-paswolf.1` (base release + fork revision). The
++suffix avoids colliding with fetched upstream tags. It also keeps the fork
++isolated from upstream update feeds:
++
++- CLI/daemon self-update treats only `vX.Y.Z` as a release version, so a
++  `-paswolf.N` build never self-updates.
++- Electron is semver-aware; do not distribute a Desktop build until its update
++  feed is pointed at this fork or updates are disabled (`electron-builder.yml`
++  and `apps/desktop/src/main/cli-bootstrap.ts` still name upstream).
++- Repointing CLI updates additionally requires the hardcoded
++  `repos/multica-ai/multica` paths in `server/internal/cli/update.go` (or a
++  mirror serving those paths).
++- Releases are created with `make_latest: false` semantics; promote explicitly
++  after verifying every artifact.
++
++## The justfile
++
++`just` with no arguments lists them. `<tag>` defaults to the newest
++`*-paswolf.*` tag.
++
++| recipe | what it does |
++| --- | --- |
++| `status` | branch, newest upstream release tag, stack size, tags, dirty flag |
++| `bootstrap` | adds the `upstream` remote on a fresh clone |
++| `sync` | `bootstrap` + fetch upstream with tags |
++| `rebase` | rebase the stack onto the newest upstream release tag (refuses a dirty tree) |
++| `test` | frontend typecheck/lint/tests + `pnpm test:scripts` |
++| `test-full` | `make check` (Go tests, Playwright, needs the dev DB) |
++| `audit` | dependency gate: no critical anywhere, no high in runtime deps, `govulncheck` |
++| `tag` | create `v<upstream>-paswolf.<n>` on the stack tip |
++| `export-series` | regenerate the series into `../multica-patches` |
++| `verify` | apply the series to the release tag and assert the tree equals the stack |
++| `upgrade` | `sync → rebase → test → tag → export-series → verify` |
++| `push` | force-with-lease `main` + `local/stable` and tags to the fork |
++| `publish` | commit + push the regenerated series repo |
++| `build-cli` / `release-cli` | GoReleaser archives, then create/update the fork release |
++| `build-images` / `push-images` | Docker images locally / multi-arch to `ghcr.io/paswolf` |
++| `package-chart` / `push-chart` | chart with fork version + appVersion, pushed to `oci://ghcr.io/paswolf/charts` |
++| `release` | CLI + GitHub release + multi-arch images + chart |
++
++## Applying a new upstream release
++
++### 0. Pre-flight
++
++```bash
++cd ~/Projects/multica
++git switch local/stable
++git status -sb                 # clean tree — `just rebase` refuses otherwise
++git branch backup/pre-<new>    # free rollback ref
++just verify                    # the series currently matches the stack
++```
++
++### 1. Fetch and size up the change
++
++```bash
++just sync
++just status
++git log --oneline "$(git describe --tags --abbrev=0 upstream/main)^".."$(git describe --tags --abbrev=0 upstream/main)"
++```
++
++### 2. Rebase
++
++```bash
++just rebase
++```
++
++Conflicts are the normal mechanism: resolve, `git add`, `git rebase --continue`;
++`git rebase --abort` returns to the pre-rebase state. After the rebase, confirm
++nothing vanished:
++
++```bash
++git log --oneline <new-tag>..local/stable
++just status
++```
++
++Conflict hotspots:
++
++| File / area | Why it conflicts |
++| --- | --- |
++| `.github/workflows/*.yml` | the fork removes every automatic trigger; upstream edits the same `on:` blocks |
++| `pnpm-lock.yaml` | dependency fixes; never hand-merge — take upstream's file, re-apply the manifest edits, then `pnpm install --lockfile-only` |
++| `server/go.mod`, `server/go.sum` | Go dependency bumps; regenerate with `go mod tidy` |
++| future telemetry / update patches | code changes on upstream-owned files; keep one concern per commit |
++| `docs/security-review-*.md` | fork-only files; no upstream counterpart, normally conflict-free |
++
++A new upstream workflow file is the dangerous case: it arrives with automatic
++triggers. `scripts/paswolf-workflow-triggers.test.mjs` fails on it, so update
++the trigger patch before pushing.
++
++### 3. Test, tag, export
++
++```bash
++just test
++just audit
++just tag                       # v<new>-paswolf.<n>
++just export-series
++just verify
++```
++
++Do not publish unless `just verify` prints `series == stack: OK`.
++
++### 4. Build and release locally
++
++```bash
++just build-cli                 # dist/paswolf/cli
++just release-cli               # fork GitHub release + CLI assets, not Latest
++just push-images               # ghcr.io/paswolf/multica-{backend,web,collab}
++just package-chart
++just push-chart
++# after smoke-testing the artifacts:
++gh release edit v<new>-paswolf.<n> --repo paswolf/multica --latest
++```
++
++Or `just release` for the whole artifact step. `goreleaser` publishes nothing
++but the archives (`--skip=publish`), so upstream's Homebrew tap is never
++touched.
++
++Docker images require `docker login ghcr.io` with a token that can write
++packages. GoReleaser and Helm need no upstream credentials.
++
++### 5. Push and publish
++
++```bash
++just push                      # main + stack + tags, force-with-lease
++just publish                   # ../multica-patches
++```
++
++The fork's default branch is `local/stable`. `main` is only a mirror; pushing
++it is forced because it is reset to `upstream/main`.
++
++## Dependency and security policy
++
++The gate is `just audit`:
++
++- **0 critical** in any dependency.
++- **0 high** in runtime (`--prod`) dependencies.
++- Go vulnerabilities fail `govulncheck`.
++
++Dev-only highs and mediums are accepted explicitly in
++`CHANGELOG_PASWOLF.md` with the reason and the next review point. Prefer the
++smallest patch-level bumps; use `pnpm.overrides` only for transitive packages
++that no direct dependency can move. Regenerate lockfiles, never hand-edit them.
++
++Baseline at the first fork tag: 285 open Dependabot alerts (4 critical, 104
++high, 143 medium, 34 low); 284 npm, 1 Go (`chi`).
++
++## Docker and Helm consumers
++
++Self-host with the fork images:
++
++```bash
++MULTICA_IMAGE_TAG=v<fork-tag> \
++  docker compose -f docker-compose.selfhost.yml -f docker-compose.paswolf.yml up -d
++```
++
++Kubernetes:
++
++```bash
++helm upgrade --install multica deploy/helm/multica \
++  -f deploy/helm/multica/values-paswolf.yaml \
++  --set images.backend.tag=v<fork-tag>
++```
++
++`docker-compose.paswolf.yml` and `values-paswolf.yaml` are fork-only new files;
++they never conflict with upstream.
++
++## Rollback
++
++```bash
++git switch local/stable
++git reset --hard backup/pre-<release>
++git tag -d v<bad-tag>
++# republish the series after confirming the old stack:
++just export-series && just verify && just publish
++```
++
++Rebase and reset rewrite history; `just push` uses `--force-with-lease`.
+diff --git a/deploy/helm/multica/values-paswolf.yaml b/deploy/helm/multica/values-paswolf.yaml
+new file mode 100644
+index 000000000..fbe38d52f
+--- /dev/null
++++ b/deploy/helm/multica/values-paswolf.yaml
+@@ -0,0 +1,15 @@
++# Fork image repositories. Use as an overlay:
++#   helm upgrade --install multica deploy/helm/multica \
++#     -f deploy/helm/multica/values-paswolf.yaml --set images.backend.tag=v0.15.0-paswolf.1
++#
++# The tag defaults to the chart's appVersion, which `just package-chart` sets
++# to the fork tag. Override images.*.tag only when installing a chart whose
++# appVersion does not match the image you want.
++
++images:
++  backend:
++    repository: ghcr.io/paswolf/multica-backend
++  frontend:
++    repository: ghcr.io/paswolf/multica-web
++  collab:
++    repository: ghcr.io/paswolf/multica-collab
+diff --git a/docker-compose.paswolf.yml b/docker-compose.paswolf.yml
+new file mode 100644
+index 000000000..d82c4e54a
+--- /dev/null
++++ b/docker-compose.paswolf.yml
+@@ -0,0 +1,18 @@
++# Fork images for the self-hosted stack.
++#
++# Use it as an override on top of the upstream compose file:
++#   docker compose -f docker-compose.selfhost.yml -f docker-compose.paswolf.yml up -d
++#
++# It only repoints the three application images; every other service, volume,
++# and environment variable still comes from docker-compose.selfhost.yml.
++# Pin a build with MULTICA_IMAGE_TAG=v0.15.0-paswolf.1 instead of :latest.
++
++name: multica
++
++services:
++  backend:
++    image: ghcr.io/paswolf/multica-backend:${MULTICA_IMAGE_TAG:-latest}
++  collab:
++    image: ghcr.io/paswolf/multica-collab:${MULTICA_IMAGE_TAG:-latest}
++  frontend:
++    image: ghcr.io/paswolf/multica-web:${MULTICA_IMAGE_TAG:-latest}
+diff --git a/justfile b/justfile
+new file mode 100644
+index 000000000..28b028bdf
+--- /dev/null
++++ b/justfile
+@@ -0,0 +1,262 @@
++# Multica fork (paswolf) — local workflow. `just` lists the recipes.
++#
++#   main          upstream mirror; never edited, only reset to upstream/main
++#   local/stable  the stack: every fork patch rebased onto the newest upstream
++#                 release tag. Fork default branch and the only build source.
++#   tags          v<upstream-release>-paswolf.<n> on the stack tip
++#   patches       generated `git format-patch` series in ../multica-patches
++#
++# Release flow: `just upgrade`, then `just release`, then push/publish.
++
++set shell := ["bash", "-uc"]
++
++stack         := "local/stable"
++patches       := `realpath -m ../multica-patches`
++upstream      := "upstream"
++fork          := "origin"
++fork_repo     := "paswolf/multica"
++upstream_repo := "multica-ai/multica"
++images        := "ghcr.io/paswolf"
++chart_dir     := "deploy/helm/multica"
++dist          := "dist/paswolf"
++paswolf_tag   := `git tag -l '*-paswolf.*' --sort=-v:refname | head -1`
++
++# abort with a clear message when the worktree is dirty
++_clean:
++    @git diff --quiet && git diff --cached --quiet || { echo "worktree is dirty — commit or stash first"; exit 1; }
++
++# where you are relative to upstream
++status:
++    #!/usr/bin/env bash
++    set -euo pipefail
++    base=$(git describe --tags --abbrev=0 "{{upstream}}/main")
++    printf 'branch            %s\n' "$(git branch --show-current)"
++    printf 'upstream tip      %s  (%s)\n' "$(git log --format=%h -1 {{upstream}}/main)" "$base"
++    printf 'stack             %s  = %s commit(s) on top of %s\n' "{{stack}}" "$(git rev-list --count "$base..{{stack}}")" "$base"
++    printf 'paswolf tags      %s\n' "$(git tag -l '*-paswolf.*' | tail -3 | tr '\n' ' ')"
++    if git diff --quiet && git diff --cached --quiet; then printf 'worktree          clean\n'; else printf 'worktree          DIRTY\n'; fi
++
++# add the upstream remote on a fresh clone (a fork clone only has origin)
++bootstrap:
++    @git remote | grep -qx {{upstream}} || git remote add {{upstream}} git@github.com:{{upstream_repo}}.git
++    @echo "remotes: $(git remote | tr '\n' ' ')"
++
++# fetch upstream refs and tags
++sync: bootstrap
++    git fetch {{upstream}} --prune --tags
++    @echo "upstream tip: $(git log --format='%h %s' -1 {{upstream}}/main)"
++
++# make main a pristine copy of upstream again (drops local commits on main)
++reset-main:
++    git switch main
++    git reset --hard "{{upstream}}/main"
++    @echo "main == upstream/main. Publish with: git push --force-with-lease {{fork}} main"
++
++# rebase the stack onto the newest upstream release tag
++rebase: _clean
++    #!/usr/bin/env bash
++    set -euo pipefail
++    base=$(git describe --tags --abbrev=0 "{{upstream}}/main")
++    git switch "{{stack}}"
++    git rebase "$base"
++    echo "stack rebased onto $base"
++
++# fast local verification: frontend typecheck/lint/tests and script tests
++test:
++    pnpm typecheck
++    pnpm lint
++    pnpm test
++    pnpm test:scripts
++
++# full verification, including Go tests and Playwright (needs the dev DB)
++test-full:
++    make check
++
++# dependency gate: no critical anywhere, no high in runtime dependencies
++audit:
++    pnpm audit --audit-level=critical
++    pnpm audit --prod --audit-level=high
++    cd server && go tool govulncheck ./...
++
++# tag the stack as v<upstream-release>-paswolf.<n>
++tag:
++    #!/usr/bin/env bash
++    set -euo pipefail
++    [ "$(git branch --show-current)" = "{{stack}}" ] || { echo "switch to {{stack}} first"; exit 1; }
++    base=$(git describe --tags --abbrev=0 "{{upstream}}/main")
++    n=$(git tag -l "${base}-paswolf.*" | sed 's/.*paswolf\.//' | sort -n | tail -1)
++    t="${base}-paswolf.$(( ${n:-0} + 1 ))"
++    git tag -a "$t" -m "paswolf patches on $base" "{{stack}}"
++    echo "tagged $t"
++
++# regenerate the patch series from the stack
++export-series:
++    #!/usr/bin/env bash
++    set -euo pipefail
++    base=$(git describe --tags --abbrev=0 "{{upstream}}/main")
++    mkdir -p "{{patches}}"
++    rm -f "{{patches}}"/*.patch
++    git format-patch --base="$base" -o "{{patches}}" "$base..{{stack}}" >/dev/null
++    ls -1 "{{patches}}"/*.patch
++
++# prove the series applies to the release tag and reconstructs the stack
++verify:
++    #!/usr/bin/env bash
++    set -euo pipefail
++    base=$(git describe --tags --abbrev=0 "{{upstream}}/main")
++    patches="{{patches}}"
++    cleanup() {
++        git worktree remove --force /tmp/multica-verify-base 2>/dev/null || true
++        git worktree remove --force /tmp/multica-verify-tip 2>/dev/null || true
++        git worktree prune
++    }
++    cleanup
++    git worktree add --detach --force /tmp/multica-verify-base "$base" >/dev/null
++    if ! ( cd /tmp/multica-verify-base && git am "$patches"/*.patch >/tmp/multica-am.log 2>&1 ); then
++        echo "git am FAILED on $base:"
++        tail -12 /tmp/multica-am.log
++        ( cd /tmp/multica-verify-base && git am --abort ) 2>/dev/null || true
++        cleanup
++        exit 1
++    fi
++    echo "git am on $base: clean"
++    git worktree add --detach --force /tmp/multica-verify-tip "{{stack}}" >/dev/null
++    if diff -r -x .git -q /tmp/multica-verify-base /tmp/multica-verify-tip >/tmp/multica-diff.log 2>&1; then
++        echo "series == stack: OK"
++    else
++        echo "series DIFFERS from stack:"
++        head -10 /tmp/multica-diff.log
++        cleanup
++        exit 1
++    fi
++    cleanup
++
++# the whole new-release flow
++upgrade: sync _clean
++    #!/usr/bin/env bash
++    set -euo pipefail
++    just rebase
++    just test
++    just tag
++    just export-series
++    just verify
++    echo
++    echo "next:"
++    echo "  just push"
++    echo "  just publish"
++
++# push the stack and its tags to your fork (a rebase rewrites history, so lease)
++push: _clean
++    git push --force-with-lease {{fork}} main
++    git push --force-with-lease {{fork}} {{stack}} --tags
++
++# commit + push the regenerated series repo
++publish:
++    #!/usr/bin/env bash
++    set -euo pipefail
++    t=$(git tag -l '*-paswolf.*' | tail -1)
++    cd "{{patches}}"
++    git add -A
++    if ! git diff --cached --quiet; then
++        git commit -m "series for ${t:-update}"
++    fi
++    git push
++
++# ─── artifacts ──────────────────────────────────────────────────────────────
++# Everything is built locally; no upstream release artifact is consumed.
++
++# GoReleaser CLI archives + checksums for all release targets, no publishing
++build-cli tag=paswolf_tag:
++    #!/usr/bin/env bash
++    set -euo pipefail
++    tag="{{tag}}"
++    [ -n "$tag" ] || { echo "no *-paswolf.* tag found: create one with 'just tag'" >&2; exit 1; }
++    git rev-parse -q --verify "refs/tags/$tag" >/dev/null || { echo "no such tag: $tag" >&2; exit 1; }
++    rm -rf "{{dist}}/cli"
++    GORELEASER_CURRENT_TAG="$tag" goreleaser release --clean --skip=publish --dist "{{dist}}/cli"
++
++# create/update the fork GitHub release and attach the CLI archives
++release-cli tag=paswolf_tag:
++    #!/usr/bin/env bash
++    set -euo pipefail
++    tag="{{tag}}"
++    [ -n "$tag" ] || { echo "no tag" >&2; exit 1; }
++    cd "{{dist}}/cli"
++    gh release view "$tag" --repo {{fork_repo}} >/dev/null 2>&1 || \
++        gh release create "$tag" --repo {{fork_repo}} --title "$tag" --generate-notes --latest=false
++    gh release upload "$tag" ./*.tar.gz ./*.zip checksums.txt --repo {{fork_repo}} --clobber
++
++# single-architecture images for local testing
++build-images tag=paswolf_tag:
++    #!/usr/bin/env bash
++    set -euo pipefail
++    tag="{{tag}}"
++    version="${tag#v}"
++    commit=$(git rev-parse HEAD)
++    date=$(date -u +%Y-%m-%dT%H:%M:%SZ)
++    platform="${PLATFORM:-linux/amd64}"
++    docker buildx build --platform "$platform" --load -f Dockerfile \
++        --build-arg VERSION="$version" --build-arg COMMIT="$commit" --build-arg DATE="$date" \
++        -t {{images}}/multica-backend:"$tag" .
++    docker buildx build --platform "$platform" --load -f Dockerfile.web \
++        --build-arg NEXT_PUBLIC_APP_VERSION="$tag" \
++        -t {{images}}/multica-web:"$tag" .
++    docker buildx build --platform "$platform" --load -f Dockerfile.collab \
++        -t {{images}}/multica-collab:"$tag" .
++
++# multi-architecture images pushed to this fork's GHCR namespace
++push-images tag=paswolf_tag:
++    #!/usr/bin/env bash
++    set -euo pipefail
++    tag="{{tag}}"
++    version="${tag#v}"
++    commit=$(git rev-parse HEAD)
++    date=$(date -u +%Y-%m-%dT%H:%M:%SZ)
++    platforms="${PLATFORMS:-linux/amd64,linux/arm64}"
++    docker buildx build --platform "$platforms" --push -f Dockerfile \
++        --build-arg VERSION="$version" --build-arg COMMIT="$commit" --build-arg DATE="$date" \
++        -t {{images}}/multica-backend:"$tag" -t {{images}}/multica-backend:latest .
++    docker buildx build --platform "$platforms" --push -f Dockerfile.web \
++        --build-arg NEXT_PUBLIC_APP_VERSION="$tag" \
++        -t {{images}}/multica-web:"$tag" -t {{images}}/multica-web:latest .
++    docker buildx build --platform "$platforms" --push -f Dockerfile.collab \
++        -t {{images}}/multica-collab:"$tag" -t {{images}}/multica-collab:latest .
++
++# package the chart with the fork tag as version + appVersion
++package-chart tag=paswolf_tag:
++    #!/usr/bin/env bash
++    set -euo pipefail
++    tag="{{tag}}"
++    version="${tag#v}"
++    tmp=$(mktemp -d)
++    trap 'rm -rf "$tmp"' EXIT
++    cp -a "{{chart_dir}}" "$tmp/multica"
++    sed -i -E "s/^version:.*/version: ${version}/" "$tmp/multica/Chart.yaml"
++    sed -i -E "s/^appVersion:.*/appVersion: \"${tag}\"/" "$tmp/multica/Chart.yaml"
++    helm lint "$tmp/multica" -f "$tmp/multica/values-paswolf.yaml"
++    mkdir -p "{{dist}}/chart"
++    helm package "$tmp/multica" --destination "{{dist}}/chart"
++    ls -1 "{{dist}}/chart/multica-${version}.tgz"
++
++# push the packaged chart to this fork's OCI registry
++push-chart tag=paswolf_tag:
++    #!/usr/bin/env bash
++    set -euo pipefail
++    tag="{{tag}}"
++    version="${tag#v}"
++    helm push "{{dist}}/chart/multica-${version}.tgz" "oci://{{images}}/charts"
++
++# build and publish every artifact for TAG (promotion to Latest stays manual)
++release tag=paswolf_tag: _clean
++    #!/usr/bin/env bash
++    set -euo pipefail
++    tag="{{tag}}"
++    [ -n "$tag" ] || { echo "no tag" >&2; exit 1; }
++    just build-cli "$tag"
++    just release-cli "$tag"
++    just push-images "$tag"
++    just package-chart "$tag"
++    just push-chart "$tag"
++    echo
++    echo "promote when verified:"
++    echo "  gh release edit $tag --repo {{fork_repo}} --latest"
+diff --git a/scripts/paswolf-workflow-triggers.test.mjs b/scripts/paswolf-workflow-triggers.test.mjs
+new file mode 100644
+index 000000000..6e850d92c
+--- /dev/null
++++ b/scripts/paswolf-workflow-triggers.test.mjs
+@@ -0,0 +1,45 @@
++/**
++ * Fork contract: no workflow may run on push, pull_request, or a schedule.
++ *
++ * Upstream workflows arrive with automatic triggers; the fork rebases its
++ * trigger patch onto every release, and this test fails when a new or edited
++ * workflow reintroduces one. `workflow_call` is allowed because release.yml
++ * invokes promote-release.yml only from its own manual dispatch.
++ */
++
++import { readdirSync, readFileSync } from "node:fs";
++import { fileURLToPath } from "node:url";
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { parse } from "yaml";
++
++const workflowDir = fileURLToPath(new URL("../.github/workflows/", import.meta.url));
++const allowed = new Set(["workflow_dispatch", "workflow_call"]);
++
++function events(source) {
++  const workflow = parse(source);
++  const on = workflow?.on;
++  assert.ok(on, "workflow has no `on:` block");
++  if (typeof on === "string") return [on];
++  assert.equal(typeof on, "object", "`on:` must be a string or mapping");
++  return Object.keys(on);
++}
++
++test("every workflow is manual-dispatch only", () => {
++  const names = readdirSync(workflowDir).filter((name) => name.endsWith(".yml") || name.endsWith(".yaml"));
++  assert.ok(names.length > 0, "no workflows found");
++  for (const name of names) {
++    const found = events(readFileSync(`${workflowDir}${name}`, "utf8"));
++    for (const event of found) {
++      assert.ok(
++        allowed.has(event),
++        `${name}: automatic trigger "${event}" is disabled in this fork; use workflow_dispatch`,
++      );
++    }
++  }
++});
++
++test("promote-release stays callable from the manual release workflow", () => {
++  const found = events(readFileSync(`${workflowDir}promote-release.yml`, "utf8"));
++  assert.ok(found.includes("workflow_call"), "release.yml invokes promote-release.yml through workflow_call");
++});
+-- 
+2.56.1
+
