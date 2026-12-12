@@ -1,7 +1,7 @@
 From f8cb07801731ae2a9001dfdd28d554348cee62d7 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 13:00:23 +0100
-Subject: [PATCH 10/10] fix(privacy): disable Next.js build telemetry
+Subject: [PATCH 10/11] fix(privacy): disable Next.js build telemetry
 
 - Dockerfile.web sets NEXT_TELEMETRY_DISABLED=1 for the builder and runtime stages.
 ---

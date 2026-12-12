@@ -1,0 +1,69 @@
+From ce699e83155adae4573b7832cc4e32c9171ce20b Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Sat, 12 Dec 2026 14:00:02 +0100
+Subject: [PATCH 11/11] chore: link GHCR packages to the fork repository
+
+- Container images carry org.opencontainers.image.source so GHCR associates new versions with paswolf/multica.
+- The chart carries the same OCI annotation.
+---
+ Dockerfile                     | 3 +++
+ Dockerfile.collab              | 3 +++
+ Dockerfile.web                 | 3 +++
+ deploy/helm/multica/Chart.yaml | 2 ++
+ 4 files changed, 11 insertions(+)
+
+diff --git a/Dockerfile b/Dockerfile
+index fb8293f40..c393b5210 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -36,6 +36,9 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
+ # --- Runtime stage ---
+ FROM alpine:3.24
+ 
++# Associates the GHCR package with the repository that publishes it.
++LABEL org.opencontainers.image.source="https://github.com/paswolf/multica"
++
+ RUN apk add --no-cache ca-certificates tzdata
+ 
+ WORKDIR /app
+diff --git a/Dockerfile.collab b/Dockerfile.collab
+index 7124cfd74..7c85238c1 100644
+--- a/Dockerfile.collab
++++ b/Dockerfile.collab
+@@ -38,6 +38,9 @@ COPY packages/ui/ packages/ui/
+ # --- Runtime ---
+ FROM node:22.23.4-alpine AS runner
+ 
++# Associates the GHCR package with the repository that publishes it.
++LABEL org.opencontainers.image.source="https://github.com/paswolf/multica"
++
+ # Alpine openssl security fixes (CVE-2026-63073, CVE-2026-75803).
+ # Remove once the pinned node image includes libssl3 >= 3.5.8-r0.
+ RUN apk add --no-cache "libcrypto3>=3.5.8-r0" "libssl3>=3.5.8-r0"
+diff --git a/Dockerfile.web b/Dockerfile.web
+index 2f3cbae51..528d4d33b 100644
+--- a/Dockerfile.web
++++ b/Dockerfile.web
+@@ -64,6 +64,9 @@ RUN NODE_OPTIONS=--max-old-space-size=6144 pnpm --filter @multica/web build
+ # --- Runtime ---
+ FROM node:22.23.4-alpine AS runner
+ 
++# Associates the GHCR package with the repository that publishes it.
++LABEL org.opencontainers.image.source="https://github.com/paswolf/multica"
++
+ WORKDIR /app
+ 
+ # Alpine openssl security fixes (CVE-2026-63073, CVE-2026-75803).
+diff --git a/deploy/helm/multica/Chart.yaml b/deploy/helm/multica/Chart.yaml
+index 34efbbf63..5435c8e75 100644
+--- a/deploy/helm/multica/Chart.yaml
++++ b/deploy/helm/multica/Chart.yaml
+@@ -14,3 +14,5 @@ keywords:
+   - issue-tracker
+   - ai-agents
+   - self-host
++annotations:
++  org.opencontainers.image.source: https://github.com/paswolf/multica
+-- 
+2.56.1
+

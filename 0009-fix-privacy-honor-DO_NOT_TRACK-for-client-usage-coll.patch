@@ -1,7 +1,7 @@
 From 674b8b589c14de958ed812e5aeb6bf6fac932f41 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 12:54:33 +0100
-Subject: [PATCH 09/10] fix(privacy): honor DO_NOT_TRACK for client usage
+Subject: [PATCH 09/11] fix(privacy): honor DO_NOT_TRACK for client usage
  collection
 
 - The Helm chart now defaults to DO_NOT_TRACK=1 and disables the VCS integration surface.
