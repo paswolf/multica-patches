@@ -1,7 +1,7 @@
 From ce699e83155adae4573b7832cc4e32c9171ce20b Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 14:00:02 +0100
-Subject: [PATCH 11/11] chore: link GHCR packages to the fork repository
+Subject: [PATCH 11/12] chore: link GHCR packages to the fork repository
 
 - Container images carry org.opencontainers.image.source so GHCR associates new versions with paswolf/multica.
 - The chart carries the same OCI annotation.

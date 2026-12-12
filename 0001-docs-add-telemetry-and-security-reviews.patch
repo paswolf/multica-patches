@@ -1,7 +1,7 @@
 From 31cd56d701ee62a5d2df57dea59b4310a566eab0 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 15:44:49 +0100
-Subject: [PATCH 01/11] docs: add telemetry and security reviews
+Subject: [PATCH 01/12] docs: add telemetry and security reviews
 
 - Static reviews of telemetry, exfiltration, and broader posture, recorded at upstream a0f19877d.
 ---

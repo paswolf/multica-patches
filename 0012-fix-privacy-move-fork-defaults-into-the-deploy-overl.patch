@@ -1,0 +1,329 @@
+From 9f50d84244c2896816323fbc4b2e24a03174494c Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Sat, 12 Dec 2026 16:05:28 +0100
+Subject: [PATCH 12/12] fix(privacy): move fork defaults into the deploy
+ overlays
+
+Keep upstream values.yaml and docker-compose.selfhost.yml unchanged so
+upstream syncs never conflict with fork settings. Both overlays now set
+DO_NOT_TRACK=1, MULTICA_VCS_INTEGRATION_ENABLED=false,
+ANALYTICS_DISABLED=true and MULTICA_THEME_REGISTRY_URL=off.
+
+- Chart: add an analyticsDisabled value to the configmap; leave image
+  tags to the packaged chart's appVersion.
+- Compose: require PASWOLF_IMAGE_TAG for all three images instead of
+  falling back to :latest.
+- Server: MULTICA_THEME_REGISTRY_URL=off turns the theme store off with
+  an info log line instead of the invalid-URL error path.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CHANGELOG_PASWOLF.md                         | 34 +++++++++++++++++
+ PASWOLF_UPGRADE.md                           | 25 ++++++++----
+ deploy/helm/multica/templates/configmap.yaml |  1 +
+ deploy/helm/multica/values-paswolf.yaml      | 40 +++++++++++++++++---
+ deploy/helm/multica/values.yaml              | 16 ++++----
+ docker-compose.paswolf.yml                   | 40 +++++++++++++++-----
+ server/cmd/server/router.go                  | 14 +++++--
+ server/cmd/server/theme_store_env_test.go    | 25 ++++++++++++
+ 8 files changed, 161 insertions(+), 34 deletions(-)
+ create mode 100644 server/cmd/server/theme_store_env_test.go
+
+diff --git a/CHANGELOG_PASWOLF.md b/CHANGELOG_PASWOLF.md
+index fa66136d5..bd75a330c 100644
+--- a/CHANGELOG_PASWOLF.md
++++ b/CHANGELOG_PASWOLF.md
+@@ -5,6 +5,40 @@ tags (`v<upstream-release>-paswolf.<n>`) and describe observable behaviour, not
+ the implementation. Upstream's release notes remain upstream's; this file never
+ replaces them.
+ 
++## v0.15.0-paswolf.2 — base `v0.15.0`
++
++### Changed
++
++- Fork deploy settings live only in the overlays (`values-paswolf.yaml`,
++  `docker-compose.paswolf.yml`); upstream `values.yaml` and
++  `docker-compose.selfhost.yml` are unchanged again. The Helm chart must be
++  installed with `values-paswolf.yaml`: without it, the chart requests
++  upstream image names with the fork tag, which do not exist, so the install
++  fails instead of running without the privacy defaults.
++- The compose overlay requires `PASWOLF_IMAGE_TAG` for all three images and
++  never falls back to `:latest`. The Helm overlay leaves image tags to the
++  packaged chart's appVersion, so the chart version pins every image.
++
++### Security
++
++- Both overlays disable self-host telemetry (`DO_NOT_TRACK=1`), the VCS
++  integration surface, PostHog (`ANALYTICS_DISABLED=true`), and the community
++  theme store (`MULTICA_THEME_REGISTRY_URL=off`). Each can be turned back on by
++  overriding its value.
++- The chart's configmap gains an `analyticsDisabled` value
++  (`ANALYTICS_DISABLED`).
++- `MULTICA_THEME_REGISTRY_URL=off` turns the theme store off with an info log
++  line; upstream turns it off only via an invalid URL, logged as an error.
++
++### Fork workflow
++
++- Corrects the paswolf.1 note on upstream edits. Upstream files are edited
++  only where a change cannot live in a new file: workflow trigger blocks,
++  dependency manifests and lockfiles, the `DO_NOT_TRACK` client-usage gate and
++  the theme store `off` value (`server/cmd/server`), Dockerfile `ENV` and OCI
++  labels, the chart's `Chart.yaml` annotation, and its `analyticsDisabled`
++  configmap line.
++
+ ## v0.15.0-paswolf.1 — base `v0.15.0`
+ 
+ ### Added
+diff --git a/PASWOLF_UPGRADE.md b/PASWOLF_UPGRADE.md
+index 063ff94a3..7959e7435 100644
+--- a/PASWOLF_UPGRADE.md
++++ b/PASWOLF_UPGRADE.md
+@@ -177,23 +177,34 @@ high, 143 medium, 34 low); 285 npm, 1 Go (`chi`).
+ 
+ ## Docker and Helm consumers
+ 
+-Self-host with the fork images:
++Self-host with the fork images. `PASWOLF_IMAGE_TAG` is required (put it in
++`.env`); changing it is the only version switch:
+ 
+ ```bash
+-MULTICA_IMAGE_TAG=v<fork-tag> \
++PASWOLF_IMAGE_TAG=v<fork-tag> \
+   docker compose -f docker-compose.selfhost.yml -f docker-compose.paswolf.yml up -d
+ ```
+ 
+-Kubernetes:
++Kubernetes, from the packaged OCI chart (`just release` publishes it). Its
++appVersion is the fork tag and every image tag follows it, so only a new chart
++version changes images. Don't install from `deploy/helm/multica` directly:
++its `Chart.yaml` carries appVersion `latest`.
+ 
+ ```bash
+-helm upgrade --install multica deploy/helm/multica \
+-  -f deploy/helm/multica/values-paswolf.yaml \
+-  --set images.backend.tag=v<fork-tag>
++helm upgrade --install multica oci://ghcr.io/paswolf/charts/multica \
++  --version <fork-tag without the leading v> \
++  -f deploy/helm/multica/values-paswolf.yaml
+ ```
+ 
++Both overlays also set the fork's privacy defaults: `DO_NOT_TRACK=1`, VCS
++integration off, `ANALYTICS_DISABLED=true`, and the community theme store off
++(`MULTICA_THEME_REGISTRY_URL=off`). To enable the store, set the registry URL
++to the official index (or a mirror's) in `.env` or the Helm values.
++
+ `docker-compose.paswolf.yml` and `values-paswolf.yaml` are fork-only new files;
+-they never conflict with upstream.
++they never conflict with upstream. The chart's `templates/configmap.yaml`
++carries one fork line (`ANALYTICS_DISABLED`), since the chart has no generic
++env hook.
+ 
+ ## Rollback
+ 
+diff --git a/deploy/helm/multica/templates/configmap.yaml b/deploy/helm/multica/templates/configmap.yaml
+index 51c0bd13e..7dfd4f32f 100644
+--- a/deploy/helm/multica/templates/configmap.yaml
++++ b/deploy/helm/multica/templates/configmap.yaml
+@@ -25,6 +25,7 @@ data:
+   WORKSPACE_CREATION_ALLOWED_EMAILS: {{ .Values.backend.config.workspaceCreationAllowedEmails | quote }}
+   ACCESS_ALLOWED_EMAILS: {{ .Values.backend.config.accessAllowedEmails | quote }}
+   DO_NOT_TRACK: {{ .Values.backend.config.doNotTrack | quote }}
++  ANALYTICS_DISABLED: {{ .Values.backend.config.analyticsDisabled | default "" | quote }}
+   MULTICA_VCS_INTEGRATION_ENABLED: {{ .Values.backend.config.vcsIntegrationEnabled | quote }}
+   MULTICA_THEME_REGISTRY_URL: {{ .Values.backend.config.themeStore.registryUrl | quote }}
+   MULTICA_CLOUD_URL: {{ .Values.backend.config.cloud.url | quote }}
+diff --git a/deploy/helm/multica/values-paswolf.yaml b/deploy/helm/multica/values-paswolf.yaml
+index fbe38d52f..afed0911a 100644
+--- a/deploy/helm/multica/values-paswolf.yaml
++++ b/deploy/helm/multica/values-paswolf.yaml
+@@ -1,10 +1,17 @@
+-# Fork image repositories. Use as an overlay:
+-#   helm upgrade --install multica deploy/helm/multica \
+-#     -f deploy/helm/multica/values-paswolf.yaml --set images.backend.tag=v0.15.0-paswolf.1
++# paswolf overlay for the upstream chart. Always install with it:
++#   helm upgrade --install multica oci://ghcr.io/paswolf/charts/multica \
++#     --version <fork-tag without the leading v> \
++#     -f deploy/helm/multica/values-paswolf.yaml
+ #
+-# The tag defaults to the chart's appVersion, which `just package-chart` sets
+-# to the fork tag. Override images.*.tag only when installing a chart whose
+-# appVersion does not match the image you want.
++# Fork settings live here, not in values.yaml, so upstream syncs never
++# conflict with them.
++#
++# Image tags are deliberately left unset: they default to the chart's
++# appVersion, which `just package-chart` stamps with the fork tag. Every
++# image therefore matches the chart release, and only installing a different
++# chart version changes them. Installing from the source directory instead
++# would resolve to :latest, because its Chart.yaml carries appVersion
++# "latest"; use the packaged chart.
+ 
+ images:
+   backend:
+@@ -13,3 +20,24 @@ images:
+     repository: ghcr.io/paswolf/multica-web
+   collab:
+     repository: ghcr.io/paswolf/multica-collab
++
++backend:
++  config:
++    # No first-party self-host telemetry: no daily snapshot, and no
++    # client_usage_daily or member_delegation_day rows. "0" opts back in.
++    doNotTrack: "1"
++    # Forgejo / Gitea / GitLab connections stay off until needed. Turning
++    # them on also requires MULTICA_VCS_SECRET_KEY in existingSecret.
++    vcsIntegrationEnabled: false
++    # PostHog stays off even if POSTHOG_API_KEY ever appears in
++    # existingSecret: the server uses a no-op client and /api/config hands
++    # browsers no key. (Fork-only value; the configmap template reads it.)
++    analyticsDisabled: "true"
++    # No community theme store: the server never fetches themes, screenshots
++    # or the registry index from GitHub, and the app hides the store. Opt in
++    # by setting the official index URL
++    # (https://raw.githubusercontent.com/multica-ai/multica-themes/index/index.json)
++    # or a mirror's. "off" is a fork patch; without it the server still turns
++    # the store off, just with an error log line at boot.
++    themeStore:
++      registryUrl: "off"
+diff --git a/deploy/helm/multica/values.yaml b/deploy/helm/multica/values.yaml
+index 8046bed8e..111223a0a 100644
+--- a/deploy/helm/multica/values.yaml
++++ b/deploy/helm/multica/values.yaml
+@@ -188,14 +188,14 @@ backend:
+     # addresses (alice@example.com) or whole domains (*@example.com).
+     # Empty = no restriction. Anyone else gets 403 on every API call.
+     accessAllowedEmails: ""
+-    # "1" (default) disables first-party anonymous self-host telemetry
+-    # collection and delivery, including client usage rows. Set to "0" to
+-    # opt in.
+-    doNotTrack: "1"
+-    # Self-host-only VCS integration (Forgejo / Gitea / GitLab). Off by
+-    # default; set true to expose it, and provide MULTICA_VCS_SECRET_KEY
+-    # through existingSecret before connections work.
+-    vcsIntegrationEnabled: false
++    # Set to "1" or "true" to disable first-party anonymous self-host
++    # telemetry collection and delivery.
++    doNotTrack: ""
++    # Self-host-only VCS integration (Forgejo / Gitea / GitLab). The official
++    # chart enables the product surface by default; operators must also provide
++    # MULTICA_VCS_SECRET_KEY through existingSecret before connections work.
++    # Set false to hide and reject the integration for this deployment.
++    vcsIntegrationEnabled: true
+     # Community theme store (Settings → Appearance → Manage, beta). Always on;
+     # registryUrl points it at another registry's index.json. Empty keeps the
+     # official registry.
+diff --git a/docker-compose.paswolf.yml b/docker-compose.paswolf.yml
+index d82c4e54a..0e7c80903 100644
+--- a/docker-compose.paswolf.yml
++++ b/docker-compose.paswolf.yml
+@@ -1,18 +1,40 @@
+-# Fork images for the self-hosted stack.
+-#
+-# Use it as an override on top of the upstream compose file:
++# paswolf override for the upstream self-hosted stack. Always start with it:
+ #   docker compose -f docker-compose.selfhost.yml -f docker-compose.paswolf.yml up -d
+ #
+-# It only repoints the three application images; every other service, volume,
+-# and environment variable still comes from docker-compose.selfhost.yml.
+-# Pin a build with MULTICA_IMAGE_TAG=v0.15.0-paswolf.1 instead of :latest.
++# Fork settings live here, not in docker-compose.selfhost.yml, so upstream
++# syncs never conflict with them. Only the keys below change; every other
++# service, volume and variable still comes from the upstream file.
++#
++# PASWOLF_IMAGE_TAG pins all three images to one fork release (for example
++# v0.15.0-paswolf.1) and is required: compose refuses to start without it, so
++# nothing ever resolves to :latest. Upstream's MULTICA_IMAGE_TAG is ignored
++# here because .env.example sets it to "latest". Changing this variable is
++# the only thing that switches versions.
+ 
+ name: multica
+ 
+ services:
+   backend:
+-    image: ghcr.io/paswolf/multica-backend:${MULTICA_IMAGE_TAG:-latest}
++    image: ghcr.io/paswolf/multica-backend:${PASWOLF_IMAGE_TAG:?set PASWOLF_IMAGE_TAG to a fork release tag such as v0.15.0-paswolf.1}
++    environment:
++      # No first-party self-host telemetry: no daily snapshot, and no
++      # client_usage_daily or member_delegation_day rows. DO_NOT_TRACK=0 in
++      # .env opts back in.
++      DO_NOT_TRACK: ${DO_NOT_TRACK:-1}
++      # Forgejo / Gitea / GitLab connections stay off until needed. Turning
++      # them on also requires MULTICA_VCS_SECRET_KEY.
++      MULTICA_VCS_INTEGRATION_ENABLED: ${MULTICA_VCS_INTEGRATION_ENABLED:-false}
++      # PostHog stays off even if POSTHOG_API_KEY is ever added: the server
++      # uses a no-op client and /api/config hands browsers no key.
++      ANALYTICS_DISABLED: ${ANALYTICS_DISABLED:-true}
++      # No community theme store: the server never fetches themes,
++      # screenshots or the registry index from GitHub, and the app hides the
++      # store. Opt in by setting MULTICA_THEME_REGISTRY_URL in .env to the
++      # official index URL
++      # (https://raw.githubusercontent.com/multica-ai/multica-themes/index/index.json)
++      # or a mirror's; an empty value still means off here.
++      MULTICA_THEME_REGISTRY_URL: ${MULTICA_THEME_REGISTRY_URL:-off}
+   collab:
+-    image: ghcr.io/paswolf/multica-collab:${MULTICA_IMAGE_TAG:-latest}
++    image: ghcr.io/paswolf/multica-collab:${PASWOLF_IMAGE_TAG:?set PASWOLF_IMAGE_TAG to a fork release tag such as v0.15.0-paswolf.1}
+   frontend:
+-    image: ghcr.io/paswolf/multica-web:${MULTICA_IMAGE_TAG:-latest}
++    image: ghcr.io/paswolf/multica-web:${PASWOLF_IMAGE_TAG:?set PASWOLF_IMAGE_TAG to a fork release tag such as v0.15.0-paswolf.1}
+diff --git a/server/cmd/server/router.go b/server/cmd/server/router.go
+index 1e4b788d8..bb663a262 100644
+--- a/server/cmd/server/router.go
++++ b/server/cmd/server/router.go
+@@ -3347,12 +3347,18 @@ func optionalUUID(s string) pgtype.UUID {
+ 	return util.MustParseUUID(s)
+ }
+ 
+-// themeStoreFromEnv builds the community theme store, which is always on.
+-// MULTICA_THEME_REGISTRY_URL points it at another registry's index.json. A
+-// URL that does not parse turns the store off rather than failing the boot.
++// themeStoreFromEnv builds the community theme store, which is on by default.
++// MULTICA_THEME_REGISTRY_URL points it at another registry's index.json, and
++// "off" turns it off. Any other URL that does not parse also turns the store
++// off rather than failing the boot.
+ func themeStoreFromEnv() *themestore.Store {
++	raw := strings.TrimSpace(os.Getenv("MULTICA_THEME_REGISTRY_URL"))
++	if strings.EqualFold(raw, "off") {
++		slog.Info("theme store: turned off by MULTICA_THEME_REGISTRY_URL")
++		return nil
++	}
+ 	store, err := themestore.New(themestore.Config{
+-		IndexURL: strings.TrimSpace(os.Getenv("MULTICA_THEME_REGISTRY_URL")),
++		IndexURL: raw,
+ 	})
+ 	if err != nil {
+ 		slog.Error("theme store: turned off", "error", err)
+diff --git a/server/cmd/server/theme_store_env_test.go b/server/cmd/server/theme_store_env_test.go
+new file mode 100644
+index 000000000..18a9a976a
+--- /dev/null
++++ b/server/cmd/server/theme_store_env_test.go
+@@ -0,0 +1,25 @@
++package main
++
++import "testing"
++
++func TestThemeStoreFromEnv(t *testing.T) {
++	cases := []struct {
++		name  string
++		value string
++		on    bool
++	}{
++		{"unset keeps the official registry", "", true},
++		{"custom registry", "https://themes.example.com/index.json", true},
++		{"off", "off", false},
++		{"off is case-insensitive", " OFF ", false},
++		{"invalid URL", "not a url", false},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			t.Setenv("MULTICA_THEME_REGISTRY_URL", tc.value)
++			if got := themeStoreFromEnv() != nil; got != tc.on {
++				t.Fatalf("MULTICA_THEME_REGISTRY_URL=%q: store on = %v, want %v", tc.value, got, tc.on)
++			}
++		})
++	}
++}
+-- 
+2.56.1
+
