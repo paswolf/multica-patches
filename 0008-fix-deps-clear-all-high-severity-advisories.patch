@@ -1,7 +1,7 @@
 From d84ed0521df751778476977ddb03b7cdb97e76c0 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 19:18:10 +0100
-Subject: [PATCH 8/8] fix(deps): clear all high-severity advisories
+Subject: [PATCH 8/9] fix(deps): clear all high-severity advisories
 
 - pnpm overrides move every high advisory to its patched release, including react-router, vite, undici, hono, zod, query-string, tar and electron-builder.
 - go-chi/chi/v5 is now 5.4.0; govulncheck finds no reachable vulnerabilities.

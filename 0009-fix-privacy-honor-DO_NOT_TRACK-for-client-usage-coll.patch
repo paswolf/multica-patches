@@ -1,0 +1,104 @@
+From 674b8b589c14de958ed812e5aeb6bf6fac932f41 Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Sat, 12 Dec 2026 12:54:33 +0100
+Subject: [PATCH 9/9] fix(privacy): honor DO_NOT_TRACK for client usage
+ collection
+
+- The Helm chart now defaults to DO_NOT_TRACK=1 and disables the VCS integration surface.
+- DO_NOT_TRACK disables the /api/client-usage route so client_usage_daily is no longer written; the endpoint still returns 204 for existing clients.
+---
+ CHANGELOG_PASWOLF.md            |  3 +++
+ deploy/helm/multica/values.yaml | 16 ++++++++--------
+ server/cmd/server/main.go       |  1 +
+ server/cmd/server/router.go     | 15 ++++++++++++++-
+ 4 files changed, 26 insertions(+), 9 deletions(-)
+
+diff --git a/CHANGELOG_PASWOLF.md b/CHANGELOG_PASWOLF.md
+index 9090733dc..2a58bdabf 100644
+--- a/CHANGELOG_PASWOLF.md
++++ b/CHANGELOG_PASWOLF.md
+@@ -38,6 +38,9 @@ replaces them.
+   `query-string` 9.5.1, `tar` 8.0.2, and `electron-builder` 26.18.0.
+ - Bumped `github.com/go-chi/chi/v5` to 5.4.0; `govulncheck` reports no
+   reachable vulnerabilities.
++- Helm defaults disable self-host telemetry (`DO_NOT_TRACK=1`) and the VCS
++  integration surface. `DO_NOT_TRACK` now also stops `client_usage_daily`
++  writes instead of only stopping snapshot delivery.
+ - Baseline inherited from upstream at this tag: 286 open Dependabot alerts
+   (4 critical, 105 high, 143 medium, 34 low) — 285 npm, 1 Go (`chi`). Critical
+   fixes are tracked as local commits, not folded into unrelated changes.
+diff --git a/deploy/helm/multica/values.yaml b/deploy/helm/multica/values.yaml
+index 111223a0a..8046bed8e 100644
+--- a/deploy/helm/multica/values.yaml
++++ b/deploy/helm/multica/values.yaml
+@@ -188,14 +188,14 @@ backend:
+     # addresses (alice@example.com) or whole domains (*@example.com).
+     # Empty = no restriction. Anyone else gets 403 on every API call.
+     accessAllowedEmails: ""
+-    # Set to "1" or "true" to disable first-party anonymous self-host
+-    # telemetry collection and delivery.
+-    doNotTrack: ""
+-    # Self-host-only VCS integration (Forgejo / Gitea / GitLab). The official
+-    # chart enables the product surface by default; operators must also provide
+-    # MULTICA_VCS_SECRET_KEY through existingSecret before connections work.
+-    # Set false to hide and reject the integration for this deployment.
+-    vcsIntegrationEnabled: true
++    # "1" (default) disables first-party anonymous self-host telemetry
++    # collection and delivery, including client usage rows. Set to "0" to
++    # opt in.
++    doNotTrack: "1"
++    # Self-host-only VCS integration (Forgejo / Gitea / GitLab). Off by
++    # default; set true to expose it, and provide MULTICA_VCS_SECRET_KEY
++    # through existingSecret before connections work.
++    vcsIntegrationEnabled: false
+     # Community theme store (Settings → Appearance → Manage, beta). Always on;
+     # registryUrl points it at another registry's index.json. Empty keeps the
+     # official registry.
+diff --git a/server/cmd/server/main.go b/server/cmd/server/main.go
+index e5678d753..2fdb3bf9b 100644
+--- a/server/cmd/server/main.go
++++ b/server/cmd/server/main.go
+@@ -723,6 +723,7 @@ func main() {
+ 		HeartbeatScheduler:  heartbeatScheduler,
+ 		LLMMaxRetries:       llmMaxRetries,
+ 		LLMDisableThinking:  llmDisableThinking,
++		DisableClientUsage:  !telemetryConfig.Enabled,
+ 	})
+ 	// member_delegation_day exists only for self-host telemetry; DO_NOT_TRACK
+ 	// stops writing it as well as sending the snapshot.
+diff --git a/server/cmd/server/router.go b/server/cmd/server/router.go
+index 879a8ac49..1e4b788d8 100644
+--- a/server/cmd/server/router.go
++++ b/server/cmd/server/router.go
+@@ -260,6 +260,10 @@ func NewRouter(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus, analytics
+ }
+ 
+ type RouterOptions struct {
++	// DisableClientUsage stops recording /api/client-usage rows. Set when
++	// self-host telemetry is disabled so DO_NOT_TRACK also stops collection,
++	// not just snapshot delivery.
++	DisableClientUsage bool
+ 	// AgentSecrets seals agent env / args / MCP config at rest. Nil keeps
+ 	// plaintext storage; main loads it with loadAgentSecrets.
+ 	AgentSecrets        *agentsecret.Codec
+@@ -2006,7 +2010,16 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
+ 		r.Post("/api/auth/refresh", h.RefreshSession)
+ 		r.Post("/api/upload-file", h.UploadFile)
+ 		r.Post("/api/feedback", h.CreateFeedback)
+-		r.With(handler.RequireHumanActor).Post("/api/client-usage", h.UpsertClientUsage)
++		if opts.DisableClientUsage {
++			// Keep the endpoint response stable for existing clients while
++			// collecting nothing. DO_NOT_TRACK disables the only consumer of
++			// client_usage_daily.
++			r.With(handler.RequireHumanActor).Post("/api/client-usage", func(w http.ResponseWriter, _ *http.Request) {
++				w.WriteHeader(http.StatusNoContent)
++			})
++		} else {
++			r.With(handler.RequireHumanActor).Post("/api/client-usage", h.UpsertClientUsage)
++		}
+ 
+ 		// Note (MUL-4309): the generic OpenAI-compatible passthrough endpoints
+ 		// (POST /api/llm/v1/chat/completions[/stream]) were intentionally
+-- 
+2.56.1
+
