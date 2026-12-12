@@ -1,0 +1,48 @@
+From f8cb07801731ae2a9001dfdd28d554348cee62d7 Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Sat, 12 Dec 2026 13:00:23 +0100
+Subject: [PATCH 10/10] fix(privacy): disable Next.js build telemetry
+
+- Dockerfile.web sets NEXT_TELEMETRY_DISABLED=1 for the builder and runtime stages.
+---
+ CHANGELOG_PASWOLF.md | 2 ++
+ Dockerfile.web       | 3 +++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/CHANGELOG_PASWOLF.md b/CHANGELOG_PASWOLF.md
+index 2a58bdabf..fa66136d5 100644
+--- a/CHANGELOG_PASWOLF.md
++++ b/CHANGELOG_PASWOLF.md
+@@ -41,6 +41,8 @@ replaces them.
+ - Helm defaults disable self-host telemetry (`DO_NOT_TRACK=1`) and the VCS
+   integration surface. `DO_NOT_TRACK` now also stops `client_usage_daily`
+   writes instead of only stopping snapshot delivery.
++- Web image builds set `NEXT_TELEMETRY_DISABLED=1`, so `pnpm build` no longer
++  sends Next.js build telemetry.
+ - Baseline inherited from upstream at this tag: 286 open Dependabot alerts
+   (4 critical, 105 high, 143 medium, 34 low) — 285 npm, 1 Go (`chi`). Critical
+   fixes are tracked as local commits, not folded into unrelated changes.
+diff --git a/Dockerfile.web b/Dockerfile.web
+index 7be709b66..2f3cbae51 100644
+--- a/Dockerfile.web
++++ b/Dockerfile.web
+@@ -53,6 +53,8 @@ RUN pnpm install --frozen-lockfile --offline
+ ARG NEXT_PUBLIC_APP_VERSION=dev
+ ENV NEXT_PUBLIC_APP_VERSION=$NEXT_PUBLIC_APP_VERSION
+ ENV STANDALONE=true
++# No anonymous Next.js build telemetry from locally built images.
++ENV NEXT_TELEMETRY_DISABLED=1
+ 
+ # Build the web app (standalone output for minimal runtime)
+ # Raise the V8 heap limit to 6 GB for `next build` only; scoped to this RUN so
+@@ -71,6 +73,7 @@ RUN apk add --no-cache "libcrypto3>=3.5.8-r0" "libssl3>=3.5.8-r0"
+ 
+ ENV NODE_ENV=production
+ ENV REMOTE_API_URL=http://backend:8080
++ENV NEXT_TELEMETRY_DISABLED=1
+ 
+ RUN addgroup --system --gid 1001 nodejs && \
+     adduser --system --uid 1001 nextjs
+-- 
+2.56.1
+
