@@ -1,0 +1,27 @@
+From ce64e2d1609d628c3cb2b2cf82383b51f45ddb3d Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Sat, 19 Dec 2026 21:00:35 +0100
+Subject: [PATCH 17/23] fix(desktop): use renamed react-router transitions prop
+
+- The fork's react-router override is 7.18.5, which renamed
+  unstable_useTransitions to useTransitions on RouterProvider.
+---
+ apps/desktop/src/renderer/src/components/tab-content.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/apps/desktop/src/renderer/src/components/tab-content.tsx b/apps/desktop/src/renderer/src/components/tab-content.tsx
+index 0a915b21a..a2cb23e21 100644
+--- a/apps/desktop/src/renderer/src/components/tab-content.tsx
++++ b/apps/desktop/src/renderer/src/components/tab-content.tsx
+@@ -50,7 +50,7 @@ function ActiveTabHost() {
+   // flex layout.
+   return (
+     <div ref={hostRef} style={{ display: "contents" }}>
+-      <RouterProvider router={router} unstable_useTransitions={false} />
++      <RouterProvider router={router} useTransitions={false} />
+     </div>
+   );
+ }
+-- 
+2.56.1
+

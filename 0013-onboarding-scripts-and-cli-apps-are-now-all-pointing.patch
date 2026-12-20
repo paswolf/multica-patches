@@ -1,0 +1,751 @@
+From ee5cd86042b930179b1e583ea01d5de7838da2f5 Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Sat, 12 Dec 2026 22:05:26 +0100
+Subject: [PATCH 13/23] onboarding scripts and cli apps are now all pointing to
+ our fork
+
+---
+ CHANGELOG_PASWOLF.md                          | 21 +++++
+ PASWOLF_UPGRADE.md                            | 39 +++++---
+ .../components/download/cli-section.test.tsx  |  2 +-
+ apps/web/features/landing/site/cli-page.tsx   |  4 +-
+ deploy/helm/multica/values-paswolf.yaml       |  7 +-
+ justfile                                      | 19 +++-
+ packages/views/common/cli-install-command.tsx |  7 +-
+ .../steps/cli-install-instructions.test.tsx   |  2 +-
+ .../components/connect-remote-dialog.test.tsx |  2 +-
+ .../runtimes/components/update-section.tsx    |  3 +-
+ scripts/install.ps1                           | 25 +++---
+ scripts/install.sh                            | 37 ++++----
+ scripts/install.test.sh                       | 88 +++++++++++--------
+ scripts/paswolf-chart-values.py               | 53 +++++++++++
+ server/internal/cli/update.go                 | 11 ++-
+ server/internal/cli/update_source_test.go     |  2 +-
+ 16 files changed, 225 insertions(+), 97 deletions(-)
+ create mode 100755 scripts/paswolf-chart-values.py
+
+diff --git a/CHANGELOG_PASWOLF.md b/CHANGELOG_PASWOLF.md
+index bd75a330c..ae182b912 100644
+--- a/CHANGELOG_PASWOLF.md
++++ b/CHANGELOG_PASWOLF.md
+@@ -5,6 +5,27 @@ tags (`v<upstream-release>-paswolf.<n>`) and describe observable behaviour, not
+ the implementation. Upstream's release notes remain upstream's; this file never
+ replaces them.
+ 
++## v0.15.0-paswolf.3 — base `v0.15.0`
++
++### Changed
++
++- The published Helm chart carries the fork's images and privacy defaults
++  itself: `just package-chart` merges `values-paswolf.yaml` into the packaged
++  `values.yaml`, so installs need no `-f`. The recipe renders the package and
++  refuses to publish one that lacks a privacy default or a fork image.
++  `values.yaml` in Git stays identical to upstream.
++- The CLI install commands in the app (onboarding, Runtimes, download page)
++  point at this fork's installers, and `install.sh` / `install.ps1` install the
++  CLI from this fork's Latest release. `install.sh` no longer installs from
++  upstream's Homebrew tap and stops, with the uninstall command, when it finds
++  a CLI installed from that tap.
++- The Runtimes page checks this fork's releases for the latest CLI version.
++
++### Fixed
++
++- `multica update` downloaded upstream's Latest release, replacing a fork
++  build with upstream's. It now updates from this fork's releases.
++
+ ## v0.15.0-paswolf.2 — base `v0.15.0`
+ 
+ ### Changed
+diff --git a/PASWOLF_UPGRADE.md b/PASWOLF_UPGRADE.md
+index 7959e7435..d830d76d8 100644
+--- a/PASWOLF_UPGRADE.md
++++ b/PASWOLF_UPGRADE.md
+@@ -33,16 +33,24 @@ Fork tags look like `v0.15.0-paswolf.1` (base release + fork revision). The
+ suffix avoids colliding with fetched upstream tags. It also keeps the fork
+ isolated from upstream update feeds:
+ 
+-- CLI/daemon self-update treats only `vX.Y.Z` as a release version, so a
+-  `-paswolf.N` build never self-updates.
++- The daemon's automatic self-update treats only `vX.Y.Z` as a release
++  version, so a `-paswolf.N` build never self-updates.
++- The CLI installs and updates from this fork's releases only: the app's
++  install command, `scripts/install.sh` and `scripts/install.ps1` fetch the
++  scripts from `local/stable` and the binary from the fork's Latest release,
++  and `multica update` and server-triggered updates read
++  `releaseRepo` in `server/internal/cli/update.go`. Upstream's Homebrew tap is
++  never used. Installer changes go live on `just push`; the app's command
++  changes with the next web image.
++- `install.sh --with-server` and the PowerShell self-host modes still
++  provision upstream's server and images; the fork's self-host route is the
++  compose overlay below.
+ - Electron is semver-aware; do not distribute a Desktop build until its update
+   feed is pointed at this fork or updates are disabled (`electron-builder.yml`
+   and `apps/desktop/src/main/cli-bootstrap.ts` still name upstream).
+-- Repointing CLI updates additionally requires the hardcoded
+-  `repos/multica-ai/multica` paths in `server/internal/cli/update.go` (or a
+-  mirror serving those paths).
+ - Releases are created with `make_latest: false` semantics; promote explicitly
+-  after verifying every artifact.
++  after verifying every artifact. Promotion is also what the installers and
++  `multica update` pick up.
+ 
+ ## The justfile
+ 
+@@ -187,13 +195,15 @@ PASWOLF_IMAGE_TAG=v<fork-tag> \
+ 
+ Kubernetes, from the packaged OCI chart (`just release` publishes it). Its
+ appVersion is the fork tag and every image tag follows it, so only a new chart
+-version changes images. Don't install from `deploy/helm/multica` directly:
+-its `Chart.yaml` carries appVersion `latest`.
++version changes images. `just package-chart` merges `values-paswolf.yaml` into
++the packaged chart's `values.yaml`, so the published chart carries the fork
++images and privacy defaults itself; the recipe renders the package and fails if
++they are missing. Don't install from `deploy/helm/multica` directly: its
++`Chart.yaml` carries appVersion `latest` and its `values.yaml` is upstream's.
+ 
+ ```bash
+ helm upgrade --install multica oci://ghcr.io/paswolf/charts/multica \
+-  --version <fork-tag without the leading v> \
+-  -f deploy/helm/multica/values-paswolf.yaml
++  --version <fork-tag without the leading v>
+ ```
+ 
+ Both overlays also set the fork's privacy defaults: `DO_NOT_TRACK=1`, VCS
+@@ -201,10 +211,11 @@ integration off, `ANALYTICS_DISABLED=true`, and the community theme store off
+ (`MULTICA_THEME_REGISTRY_URL=off`). To enable the store, set the registry URL
+ to the official index (or a mirror's) in `.env` or the Helm values.
+ 
+-`docker-compose.paswolf.yml` and `values-paswolf.yaml` are fork-only new files;
+-they never conflict with upstream. The chart's `templates/configmap.yaml`
+-carries one fork line (`ANALYTICS_DISABLED`), since the chart has no generic
+-env hook.
++`docker-compose.paswolf.yml`, `values-paswolf.yaml` and
++`scripts/paswolf-chart-values.py` (needs Python's `ruamel.yaml`) are fork-only
++new files; they never conflict with upstream. The chart's
++`templates/configmap.yaml` carries one fork line (`ANALYTICS_DISABLED`), since
++the chart has no generic env hook.
+ 
+ ## Rollback
+ 
+diff --git a/apps/web/features/landing/components/download/cli-section.test.tsx b/apps/web/features/landing/components/download/cli-section.test.tsx
+index 158535b2f..8a177b093 100644
+--- a/apps/web/features/landing/components/download/cli-section.test.tsx
++++ b/apps/web/features/landing/components/download/cli-section.test.tsx
+@@ -24,7 +24,7 @@ vi.mock("../../i18n", () => ({
+ }));
+ 
+ const WINDOWS_CMD =
+-  "irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex";
++  "irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex";
+ 
+ describe("CliSection", () => {
+   // The switch itself is covered in @multica/views; this checks the landing
+diff --git a/apps/web/features/landing/site/cli-page.tsx b/apps/web/features/landing/site/cli-page.tsx
+index 2b40d6be3..fc450b58e 100644
+--- a/apps/web/features/landing/site/cli-page.tsx
++++ b/apps/web/features/landing/site/cli-page.tsx
+@@ -60,8 +60,8 @@ const INSTALL: { title: string; body: string; code: CodeVariant[] }[] = [
+     title: "Install it",
+     body: "One line in a terminal on macOS and Linux, or in PowerShell on Windows. Homebrew works too.",
+     code: [
+-      { label: "macOS / Linux", code: "curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash" },
+-      { label: "Windows", code: "irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex" },
++      { label: "macOS / Linux", code: "curl -fsSL https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.sh | bash" },
++      { label: "Windows", code: "irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex" },
+       { label: "Homebrew", code: "brew install multica-ai/tap/multica" },
+     ],
+   },
+diff --git a/deploy/helm/multica/values-paswolf.yaml b/deploy/helm/multica/values-paswolf.yaml
+index afed0911a..6d905abca 100644
+--- a/deploy/helm/multica/values-paswolf.yaml
++++ b/deploy/helm/multica/values-paswolf.yaml
+@@ -1,7 +1,8 @@
+-# paswolf overlay for the upstream chart. Always install with it:
++# paswolf overlay for the upstream chart. `just package-chart` merges it into
++# the packaged chart's values.yaml (scripts/paswolf-chart-values.py), so the
++# published chart needs no -f:
+ #   helm upgrade --install multica oci://ghcr.io/paswolf/charts/multica \
+-#     --version <fork-tag without the leading v> \
+-#     -f deploy/helm/multica/values-paswolf.yaml
++#     --version <fork-tag without the leading v>
+ #
+ # Fork settings live here, not in values.yaml, so upstream syncs never
+ # conflict with them.
+diff --git a/justfile b/justfile
+index c09e7d2ed..5c3b497c9 100644
+--- a/justfile
++++ b/justfile
+@@ -239,10 +239,25 @@ package-chart tag=paswolf_tag:
+     cp -a "{{chart_dir}}" "$tmp/multica"
+     sed -i -E "s/^version:.*/version: ${version}/" "$tmp/multica/Chart.yaml"
+     sed -i -E "s/^appVersion:.*/appVersion: \"${tag}\"/" "$tmp/multica/Chart.yaml"
+-    helm lint "$tmp/multica" -f "$tmp/multica/values-paswolf.yaml"
++    # Fork defaults become the packaged chart's own defaults; values.yaml in Git stays upstream's.
++    python3 scripts/paswolf-chart-values.py "$tmp/multica/values.yaml" "$tmp/multica/values-paswolf.yaml"
++    helm lint "$tmp/multica"
+     mkdir -p "{{dist}}/chart"
++    pkg="{{dist}}/chart/multica-${version}.tgz"
+     helm package "$tmp/multica" --destination "{{dist}}/chart"
+-    ls -1 "{{dist}}/chart/multica-${version}.tgz"
++    # Refuse a package that would not deploy the fork's images and privacy defaults on its own.
++    out=$(helm template multica "$pkg" --set collab.enabled=true)
++    for want in \
++        'DO_NOT_TRACK: "1"' \
++        'ANALYTICS_DISABLED: "true"' \
++        'MULTICA_VCS_INTEGRATION_ENABLED: "false"' \
++        'MULTICA_THEME_REGISTRY_URL: "off"' \
++        "image: \"{{images}}/multica-backend:${tag}\"" \
++        "image: \"{{images}}/multica-web:${tag}\"" \
++        "image: \"{{images}}/multica-collab:${tag}\""; do
++        grep -qF "$want" <<<"$out" || { echo "packaged chart lacks: $want" >&2; rm -f "$pkg"; exit 1; }
++    done
++    ls -1 "$pkg"
+ 
+ # push the packaged chart to this fork's OCI registry
+ push-chart tag=paswolf_tag:
+diff --git a/packages/views/common/cli-install-command.tsx b/packages/views/common/cli-install-command.tsx
+index 38074b59a..67bfc75e8 100644
+--- a/packages/views/common/cli-install-command.tsx
++++ b/packages/views/common/cli-install-command.tsx
+@@ -16,12 +16,15 @@ import {
+  * commands from here instead of each hardcoding a string, which is how Windows
+  * silently went missing from all of them while scripts/install.ps1 sat in the
+  * repo. The scripts' own headers are the source of truth.
++ *
++ * This fork serves both scripts from its default branch, and they install the
++ * fork's own CLI releases.
+  */
+ export const CLI_INSTALL_COMMANDS = {
+   macosLinux:
+-    "curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash",
++    "curl -fsSL https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.sh | bash",
+   windows:
+-    "irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex",
++    "irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex",
+ } as const;
+ 
+ export type CliInstallPlatform = keyof typeof CLI_INSTALL_COMMANDS;
+diff --git a/packages/views/onboarding/steps/cli-install-instructions.test.tsx b/packages/views/onboarding/steps/cli-install-instructions.test.tsx
+index 3de623897..4afcc7a2a 100644
+--- a/packages/views/onboarding/steps/cli-install-instructions.test.tsx
++++ b/packages/views/onboarding/steps/cli-install-instructions.test.tsx
+@@ -10,7 +10,7 @@ import { CliInstallInstructions } from "./cli-install-instructions";
+ const TEST_RESOURCES = { en: { common: enCommon, onboarding: enOnboarding } };
+ 
+ const WINDOWS_CMD =
+-  "irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex";
++  "irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex";
+ 
+ const clipboard = vi.hoisted(() => ({ copyText: vi.fn() }));
+ vi.mock("@multica/ui/lib/clipboard", () => ({ copyText: clipboard.copyText }));
+diff --git a/packages/views/runtimes/components/connect-remote-dialog.test.tsx b/packages/views/runtimes/components/connect-remote-dialog.test.tsx
+index d2b1f4f18..ab51aa3cc 100644
+--- a/packages/views/runtimes/components/connect-remote-dialog.test.tsx
++++ b/packages/views/runtimes/components/connect-remote-dialog.test.tsx
+@@ -70,7 +70,7 @@ const wsEventState = vi.hoisted(() => ({
+ }));
+ 
+ const WINDOWS_CMD =
+-  "irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex";
++  "irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex";
+ 
+ vi.mock("@multica/core/realtime", () => ({
+   useWSEvent: (_event: string, handler: (payload: unknown) => void) => {
+diff --git a/packages/views/runtimes/components/update-section.tsx b/packages/views/runtimes/components/update-section.tsx
+index 4dc528d91..ad3389578 100644
+--- a/packages/views/runtimes/components/update-section.tsx
++++ b/packages/views/runtimes/components/update-section.tsx
+@@ -13,8 +13,9 @@ import { api, ApiError } from "@multica/core/api";
+ import type { RuntimeUpdate, RuntimeUpdateStatus } from "@multica/core/types";
+ import { useT } from "../../i18n";
+ 
++// The fork's releases, the same source as releaseRepo in server/internal/cli/update.go.
+ const GITHUB_RELEASES_URL =
+-  "https://api.github.com/repos/multica-ai/multica/releases/latest";
++  "https://api.github.com/repos/paswolf/multica/releases/latest";
+ const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+ 
+ let cachedLatestVersion: string | null = null;
+diff --git a/scripts/install.ps1 b/scripts/install.ps1
+index 46edacfb6..7392960f9 100644
+--- a/scripts/install.ps1
++++ b/scripts/install.ps1
+@@ -1,10 +1,10 @@
+ # Multica installer for Windows - one command to get started.
+ #
+ # Install CLI (default): connects to multica.ai
+-#   irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex
++#   irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex
+ #
+-# Self-host: starts a local Multica server + installs CLI + configures
+-#   $env:MULTICA_MODE="local"; irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex
++# Self-host: starts a local Multica server (upstream's server and images) + installs CLI + configures
++#   $env:MULTICA_MODE="local"; irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex
+ #
+ 
+ $ErrorActionPreference = "Stop"
+@@ -14,6 +14,10 @@ $ErrorActionPreference = "Stop"
+ # ---------------------------------------------------------------------------
+ $RepoUrl       = "https://github.com/multica-ai/multica.git"
+ $RepoWebUrl    = "https://github.com/multica-ai/multica"
++# The CLI comes from this fork's releases; the self-host modes still provision
++# upstream's server from $RepoUrl.
++$CliRepo       = "paswolf/multica"
++$ScriptsUrl    = "https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts"
+ $DefaultInstallDir = Join-Path $env:USERPROFILE ".multica\server"
+ $InstallDir    = if ($env:MULTICA_INSTALL_DIR) { $env:MULTICA_INSTALL_DIR } else { $DefaultInstallDir }
+ 
+@@ -210,8 +214,9 @@ function Assert-ComposeSupportsSelfHost {
+ }
+ 
+ function Get-LatestVersion {
++    param([string]$Repo = "multica-ai/multica")
+     try {
+-        $release = Invoke-RestMethod -Uri "https://api.github.com/repos/multica-ai/multica/releases/latest" -ErrorAction Stop
++        $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -ErrorAction Stop
+         return $release.tag_name
+     } catch {
+         return $null
+@@ -366,13 +371,13 @@ function Install-CliBinary {
+ 
+     $arch = Get-WindowsCliArch
+ 
+-    $latest = Get-LatestVersion
++    $latest = Get-LatestVersion -Repo $CliRepo
+     if (-not $latest) {
+         Write-Fail "Could not determine latest release. Check your network connection."
+     }
+ 
+     $version = $latest.TrimStart('v')
+-    $url = "https://github.com/multica-ai/multica/releases/download/$latest/multica-cli-$version-windows-$arch.zip"
++    $url = "https://github.com/$CliRepo/releases/download/$latest/multica-cli-$version-windows-$arch.zip"
+     $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "multica-install"
+ 
+     if (Test-Path $tmpDir) { Remove-Item $tmpDir -Recurse -Force }
+@@ -387,7 +392,7 @@ function Install-CliBinary {
+     }
+ 
+     # Verify SHA256 checksum
+-    $checksumUrl = "https://github.com/multica-ai/multica/releases/download/$latest/checksums.txt"
++    $checksumUrl = "https://github.com/$CliRepo/releases/download/$latest/checksums.txt"
+     try {
+         $checksums = Invoke-WebRequest -Uri $checksumUrl -UseBasicParsing -ErrorAction Stop
+         $checksumContent = if ($checksums.Content -is [byte[]]) {
+@@ -460,7 +465,7 @@ function Add-ToUserPath {
+ function Install-Cli {
+     if (Test-CommandExists "multica") {
+         $currentVer = Get-InstalledCliVersion
+-        $latestVer = Get-LatestVersion
++        $latestVer = Get-LatestVersion -Repo $CliRepo
+ 
+         $currentCmp = if ($currentVer) { $currentVer -replace '^v','' } else { $null }
+         $latestCmp = if ($latestVer) { $latestVer -replace '^v','' } else { $null }
+@@ -627,7 +632,7 @@ function Start-DefaultInstall {
+     Write-Host "     multica setup self-host      " -NoNewline; Write-Host "# Connect to a self-hosted server" -ForegroundColor DarkGray
+     Write-Host ""
+     Write-Host "  Self-hosting? Install the server first:"
+-    Write-Host '     $env:MULTICA_MODE="with-server"; irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex'
++    Write-Host "     `$env:MULTICA_MODE=`"with-server`"; irm $ScriptsUrl/install.ps1 | iex"
+     Write-Host ""
+ }
+ 
+@@ -669,7 +674,7 @@ function Start-LocalInstall {
+     Write-Host "  or read the generated code from backend logs when Resend is unset."
+     Write-Host ""
+     Write-Host "  To stop all services:"
+-    Write-Host '     $env:MULTICA_MODE="stop"; irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex'
++    Write-Host "     `$env:MULTICA_MODE=`"stop`"; irm $ScriptsUrl/install.ps1 | iex"
+     Write-Host ""
+ }
+ 
+diff --git a/scripts/install.sh b/scripts/install.sh
+index 4d0bafc2e..4628b9d91 100755
+--- a/scripts/install.sh
++++ b/scripts/install.sh
+@@ -2,10 +2,10 @@
+ # Multica installer — installs the CLI and optionally provisions a self-host server.
+ #
+ # Install / upgrade CLI only:
+-#   curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash
++#   curl -fsSL https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.sh | bash
+ #
+-# Install CLI + provision self-host server:
+-#   curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash -s -- --with-server
++# Install CLI + provision self-host server (upstream's server and images):
++#   curl -fsSL https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.sh | bash -s -- --with-server
+ #
+ # After installation, run `multica setup` to configure your environment.
+ #
+@@ -16,6 +16,11 @@ set -euo pipefail
+ # ---------------------------------------------------------------------------
+ REPO_URL="https://github.com/multica-ai/multica.git"
+ REPO_WEB_URL="https://github.com/multica-ai/multica"  # without .git, for GitHub web APIs
++# The CLI comes from this fork's releases; --with-server still provisions
++# upstream's server from REPO_URL. Upstream's Homebrew tap (BREW_PACKAGE)
++# would install upstream's CLI, so the fork never installs from it.
++CLI_REPO_WEB_URL="https://github.com/paswolf/multica"
++SCRIPTS_URL="https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts"
+ INSTALL_DIR="${MULTICA_INSTALL_DIR:-$HOME/.multica/server}"
+ BREW_PACKAGE="multica-ai/tap/multica"
+ 
+@@ -202,7 +207,7 @@ detect_os() {
+     Linux)  OS="linux" ;;
+     MINGW*|MSYS*|CYGWIN*)
+             fail "This script does not support Windows. Use the PowerShell installer instead:
+-  irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex" ;;
++  irm $SCRIPTS_URL/install.ps1 | iex" ;;
+     *)      fail "Unsupported operating system: $(uname -s). Multica supports macOS, Linux, and Windows." ;;
+   esac
+ 
+@@ -258,13 +263,13 @@ install_cli_binary() {
+ 
+   # Get latest release tag
+   local latest
+-  latest=$(curl -sI "$REPO_WEB_URL/releases/latest" 2>/dev/null | grep -i '^location:' | sed 's/.*tag\///' | tr -d '\r\n' || true)
++  latest=$(get_latest_version "$CLI_REPO_WEB_URL")
+   if [ -z "$latest" ]; then
+     fail "Could not determine latest release. Check your network connection."
+   fi
+ 
+   local version="${latest#v}"
+-  local url="https://github.com/multica-ai/multica/releases/download/${latest}/multica-cli-${version}-${OS}-${ARCH}.tar.gz"
++  local url="$CLI_REPO_WEB_URL/releases/download/${latest}/multica-cli-${version}-${OS}-${ARCH}.tar.gz"
+   local tmp_dir
+   tmp_dir=$(mktemp -d)
+ 
+@@ -310,8 +315,9 @@ add_to_path() {
+ }
+ 
+ get_latest_version() {
++  local repo_web_url="${1:-$REPO_WEB_URL}"
+   # grep exits 1 when no match; use `|| true` to avoid triggering pipefail
+-  curl -sI "$REPO_WEB_URL/releases/latest" 2>/dev/null | grep -i '^location:' | sed 's/.*tag\///' | tr -d '\r\n' || true
++  curl -sI "$repo_web_url/releases/latest" 2>/dev/null | grep -i '^location:' | sed 's/.*tag\///' | tr -d '\r\n' || true
+ }
+ 
+ get_selfhost_ref() {
+@@ -389,7 +395,7 @@ install_cli() {
+     current_ver=$(multica version 2>/dev/null | awk 'NR==1{print $2}' || echo "unknown")
+ 
+     local latest_ver
+-    latest_ver=$(get_latest_version)
++    latest_ver=$(get_latest_version "$CLI_REPO_WEB_URL")
+ 
+     if [ -z "$latest_ver" ]; then
+       # An empty lookup (offline, 500, no redirect) used to fall into the
+@@ -410,10 +416,9 @@ install_cli() {
+ 
+     info "Multica CLI $current_ver installed, latest is $latest_ver — upgrading..."
+     if command_exists brew && brew list "$BREW_PACKAGE" >/dev/null 2>&1; then
+-      upgrade_cli_brew
+-    else
+-      install_cli_binary
++      fail "The installed Multica CLI comes from upstream's Homebrew tap. Remove it with 'brew uninstall $BREW_PACKAGE', then re-run this installer."
+     fi
++    install_cli_binary
+ 
+     local new_ver
+     new_ver=$(multica version 2>/dev/null | awk 'NR==1{print $2}' || echo "unknown")
+@@ -421,11 +426,7 @@ install_cli() {
+     return 0
+   fi
+ 
+-  if command_exists brew; then
+-    install_cli_brew || install_cli_binary
+-  else
+-    install_cli_binary
+-  fi
++  install_cli_binary
+ 
+   # Verify
+   if ! command_exists multica; then
+@@ -573,7 +574,7 @@ run_default() {
+   printf "\n"
+   print_remote_server_token_hint
+   printf "  ${BOLD}Self-hosting?${RESET} Install the server first:\n"
+-  printf "     curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash -s -- --with-server\n"
++  printf "     curl -fsSL %s/install.sh | bash -s -- --with-server\n" "$SCRIPTS_URL"
+   printf "\n"
+ }
+ 
+@@ -616,7 +617,7 @@ run_with_server() {
+   printf "  or read the generated code from backend logs when Resend is unset.\n"
+   printf "\n"
+   printf "  ${BOLD}To stop all services:${RESET}\n"
+-  printf "     curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash -s -- --stop\n"
++  printf "     curl -fsSL %s/install.sh | bash -s -- --stop\n" "$SCRIPTS_URL"
+   printf "\n"
+ }
+ 
+diff --git a/scripts/install.test.sh b/scripts/install.test.sh
+index 2858ce16e..a14599db4 100644
+--- a/scripts/install.test.sh
++++ b/scripts/install.test.sh
+@@ -4,8 +4,8 @@ set -euo pipefail
+ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ 
+ # Build a self-contained sandbox with stub `curl` and a tarball that the
+-# release-binary fallback path will download. Each test supplies its own
+-# `brew` stub to model a specific Homebrew failure mode.
++# release-binary path will download. Each test supplies its own `brew` stub;
++# the fork installs from its own releases, so none of them may be reached.
+ _setup_sandbox() {
+   local tmp="$1"
+   local stub_bin="$tmp/stub-bin"
+@@ -22,8 +22,13 @@ STUB
+ 
+   cat >"$stub_bin/curl" <<'STUB'
+ #!/usr/bin/env bash
++for arg in "$@"; do
++  case "$arg" in
++    http*) printf '%s\n' "$arg" >>"$MULTICA_TEST_CURL_LOG" ;;
++  esac
++done
+ if [[ "$*" == *"-sI"* ]]; then
+-  printf 'HTTP/2 302\r\nlocation: https://github.com/multica-ai/multica/releases/tag/v0.3.2\r\n'
++  printf 'HTTP/2 302\r\nlocation: https://github.com/paswolf/multica/releases/tag/v0.3.2\r\n'
+   exit 0
+ fi
+ 
+@@ -56,6 +61,7 @@ _run_installer() {
+   if ! PATH="$tmp/stub-bin:$tmp/install-bin:/usr/bin:/bin" \
+     MULTICA_BIN_DIR="$tmp/install-bin" \
+     MULTICA_TEST_ARCHIVE="$tmp/multica.tar.gz" \
++    MULTICA_TEST_CURL_LOG="$tmp/curl.log" \
+     bash "$ROOT_DIR/scripts/install.sh" >"$out" 2>"$err"; then
+     echo "install.sh exited non-zero" >&2
+     cat "$out" >&2 || true
+@@ -64,20 +70,23 @@ _run_installer() {
+   fi
+ 
+   if [[ ! -x "$tmp/install-bin/multica" ]]; then
+-    echo "expected fallback binary at $tmp/install-bin/multica" >&2
++    echo "expected release binary at $tmp/install-bin/multica" >&2
+     cat "$out" >&2 || true
+     cat "$err" >&2 || true
+     return 1
+   fi
+ 
+-  if ! grep -q "Homebrew output (last 80 lines):" "$err"; then
+-    echo "expected diagnostic tail in stderr" >&2
+-    cat "$err" >&2 || true
++  # The fork installs its own CLI build, never upstream's.
++  if ! grep -qx "https://github.com/paswolf/multica/releases/latest" "$tmp/curl.log" ||
++    ! grep -q "^https://github.com/paswolf/multica/releases/download/v0.3.2/multica-cli-0.3.2-" "$tmp/curl.log" ||
++    grep -q "multica-ai" "$tmp/curl.log"; then
++    echo "expected the CLI lookup and download from the fork's releases only" >&2
++    cat "$tmp/curl.log" >&2 || true
+     return 1
+   fi
+ }
+ 
+-test_brew_install_failure_falls_back_to_release_binary() {
++test_brew_on_path_is_not_used_for_install() {
+   local tmp
+   tmp="$(mktemp -d)"
+   trap 'rm -rf "$tmp"' RETURN
+@@ -85,49 +94,52 @@ test_brew_install_failure_falls_back_to_release_binary() {
+   _setup_sandbox "$tmp"
+   cat >"$tmp/stub-bin/brew" <<'STUB'
+ #!/usr/bin/env bash
+-case "${1:-}" in
+-  tap)
+-    exit 0
+-    ;;
+-  install)
+-    echo "simulated brew install failure" >&2
+-    exit 42
+-    ;;
+-  list)
+-    exit 1
+-    ;;
+-  *)
+-    exit 0
+-    ;;
+-esac
++echo "brew $* must not be called: upstream's tap installs upstream's CLI" >&2
++exit 99
+ STUB
+   chmod +x "$tmp/stub-bin/brew"
+ 
+-  _run_installer "$tmp"
++  _run_installer "$tmp" || return 1
++  if grep -q "must not be called" "$tmp/install.err"; then
++    echo "installer called brew" >&2
++    cat "$tmp/install.err" >&2 || true
++    return 1
++  fi
+ }
+ 
+-test_brew_tap_failure_falls_back_to_release_binary() {
++test_upgrade_refuses_upstream_homebrew_install() {
+   local tmp
+   tmp="$(mktemp -d)"
+   trap 'rm -rf "$tmp"' RETURN
+ 
+   _setup_sandbox "$tmp"
++  # An upstream Homebrew install: `brew list` knows the package, nothing else
++  # may run, and the installed CLI is older than the fork's latest release.
+   cat >"$tmp/stub-bin/brew" <<'STUB'
+ #!/usr/bin/env bash
+-case "${1:-}" in
+-  tap)
+-    echo "simulated brew tap failure" >&2
+-    exit 17
+-    ;;
+-  *)
+-    echo "brew $* should not be reached after tap failure" >&2
+-    exit 99
+-    ;;
+-esac
++[ "${1:-}" = list ] && exit 0
++echo "brew $* must not be called" >&2
++exit 99
+ STUB
+   chmod +x "$tmp/stub-bin/brew"
++  printf '#!/usr/bin/env bash\necho "multica v0.3.1 (commit: test)"\n' >"$tmp/stub-bin/multica"
++  chmod +x "$tmp/stub-bin/multica"
+ 
+-  _run_installer "$tmp"
++  if PATH="$tmp/stub-bin:$tmp/install-bin:/usr/bin:/bin" \
++    MULTICA_BIN_DIR="$tmp/install-bin" \
++    MULTICA_TEST_ARCHIVE="$tmp/multica.tar.gz" \
++    MULTICA_TEST_CURL_LOG="$tmp/curl.log" \
++    bash "$ROOT_DIR/scripts/install.sh" >"$tmp/install.out" 2>"$tmp/install.err"; then
++    echo "installer must stop on an upstream Homebrew install" >&2
++    return 1
++  fi
++  if ! grep -q "brew uninstall multica-ai/tap/multica" "$tmp/install.out" "$tmp/install.err" ||
++    grep -q "must not be called" "$tmp/install.err" ||
++    [[ -e "$tmp/install-bin/multica" ]]; then
++    echo "expected the uninstall hint, no brew upgrade and no binary install" >&2
++    cat "$tmp/install.out" "$tmp/install.err" >&2 || true
++    return 1
++  fi
+ }
+ 
+ test_remote_ssh_install_prints_token_login_hint() {
+@@ -888,8 +900,8 @@ test_with_server_stops_without_compose_v2() {
+   _require_compose_preflight_failure "$tmp" "no compose v2" "Docker Compose v2 is required" || return 1
+ }
+ 
+-test_brew_install_failure_falls_back_to_release_binary
+-test_brew_tap_failure_falls_back_to_release_binary
++test_brew_on_path_is_not_used_for_install
++test_upgrade_refuses_upstream_homebrew_install
+ test_remote_ssh_install_prints_token_login_hint
+ test_local_install_does_not_print_token_login_hint
+ test_with_server_uses_compose_published_ports
+diff --git a/scripts/paswolf-chart-values.py b/scripts/paswolf-chart-values.py
+new file mode 100755
+index 000000000..28a6fb7af
+--- /dev/null
++++ b/scripts/paswolf-chart-values.py
+@@ -0,0 +1,53 @@
++#!/usr/bin/env python3
++"""Merge the fork overlay into a chart copy's values.yaml (paswolf fork tooling).
++
++Usage: paswolf-chart-values.py <chart values.yaml> <values-paswolf.yaml>
++
++`just package-chart` runs this on its temporary copy of the chart, so the
++packaged chart carries the fork's images and privacy defaults without
++`-f values-paswolf.yaml`. The values.yaml in Git stays identical to upstream.
++
++Maps merge key by key; any other value in the overlay replaces the chart's.
++Comments in values.yaml are kept.
++"""
++
++import sys
++
++try:
++    from ruamel.yaml import YAML
++except ImportError:
++    sys.exit("paswolf-chart-values: needs ruamel.yaml (pip install ruamel.yaml)")
++
++
++def merge(base, overlay, path=""):
++    for key, value in overlay.items():
++        here = f"{path}.{key}" if path else str(key)
++        if key in base and isinstance(base[key], dict) and isinstance(value, dict):
++            merge(base[key], value, here)
++        elif key in base and isinstance(base[key], dict) != isinstance(value, dict):
++            sys.exit(f"paswolf-chart-values: {here} is a map on one side only")
++        else:
++            base[key] = value
++
++
++def main():
++    if len(sys.argv) != 3:
++        sys.exit(__doc__.strip().splitlines()[2])
++    values_path, overlay_path = sys.argv[1], sys.argv[2]
++    yaml = YAML()
++    yaml.preserve_quotes = True
++    yaml.width = 4096
++    yaml.indent(mapping=2, sequence=4, offset=2)
++    with open(values_path) as f:
++        values = yaml.load(f)
++    with open(overlay_path) as f:
++        overlay = yaml.load(f)
++    if not isinstance(overlay, dict) or not overlay:
++        sys.exit(f"paswolf-chart-values: {overlay_path} holds no settings")
++    merge(values, overlay)
++    with open(values_path, "w") as f:
++        yaml.dump(values, f)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/server/internal/cli/update.go b/server/internal/cli/update.go
+index df90bf475..96cb8b068 100644
+--- a/server/internal/cli/update.go
++++ b/server/internal/cli/update.go
+@@ -33,6 +33,11 @@ const ChecksumManifestName = "checksums.txt"
+ 
+ const defaultReleaseAPIBaseURL = "https://api.github.com"
+ 
++// releaseRepo is the GitHub repository whose releases the CLI updates from.
++// This fork publishes its own CLI builds; updating from upstream's releases
++// would replace a fork build with upstream's.
++const releaseRepo = "paswolf/multica"
++
+ // MULTICA_RELEASE_API_BASE_URL points at a GitHub Releases API-compatible
+ // mirror. MULTICA_RELEASE_DOWNLOAD_BASE_URL points at an artifact mirror
+ // serving /<tag>/<asset-name>; when unset, the release-provided URLs win.
+@@ -254,7 +259,7 @@ func verifyAssetSHA256(data []byte, expectedHex, assetName string) error {
+ 
+ func fetchReleaseByTag(tag string) (*GitHubRelease, error) {
+ 	client := &http.Client{Timeout: 10 * time.Second, Transport: DefaultTransport()}
+-	req, err := http.NewRequest(http.MethodGet, releaseAPIBaseURL()+"/repos/multica-ai/multica/releases/tags/"+url.PathEscape(tag), nil)
++	req, err := http.NewRequest(http.MethodGet, releaseAPIBaseURL()+"/repos/"+releaseRepo+"/releases/tags/"+url.PathEscape(tag), nil)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -277,10 +282,10 @@ func fetchReleaseByTag(tag string) (*GitHubRelease, error) {
+ 	return &release, nil
+ }
+ 
+-// FetchLatestRelease fetches the latest release tag from the multica GitHub repo.
++// FetchLatestRelease fetches the latest release from releaseRepo.
+ func FetchLatestRelease() (*GitHubRelease, error) {
+ 	client := &http.Client{Timeout: 10 * time.Second, Transport: DefaultTransport()}
+-	req, err := http.NewRequest(http.MethodGet, releaseAPIBaseURL()+"/repos/multica-ai/multica/releases/latest", nil)
++	req, err := http.NewRequest(http.MethodGet, releaseAPIBaseURL()+"/repos/"+releaseRepo+"/releases/latest", nil)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+diff --git a/server/internal/cli/update_source_test.go b/server/internal/cli/update_source_test.go
+index 93e78e29a..1e61df7f6 100644
+--- a/server/internal/cli/update_source_test.go
++++ b/server/internal/cli/update_source_test.go
+@@ -33,7 +33,7 @@ func TestReleaseSourceOverridesGitHub(t *testing.T) {
+ 
+ func TestFetchLatestReleaseUsesConfiguredAPI(t *testing.T) {
+ 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+-		if r.URL.Path != "/repos/multica-ai/multica/releases/latest" {
++		if r.URL.Path != "/repos/paswolf/multica/releases/latest" {
+ 			http.NotFound(w, r)
+ 			return
+ 		}
+-- 
+2.56.1
+

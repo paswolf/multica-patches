@@ -1,0 +1,30 @@
+From 558a6ee105586e59ed43c44b456350eb19ab5e6c Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Sun, 20 Dec 2026 12:26:16 +0100
+Subject: [PATCH 23/23] fix(star-prompt): stop showing the GitHub star card
+
+Stub StarPrompt in the star-prompt barrel, which the web and desktop
+shells mount it through, so the "Star us on GitHub" card never opens.
+The real component and its tests stay unchanged, and the help menu's
+own star entry still works.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ packages/views/star-prompt/index.ts | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/packages/views/star-prompt/index.ts b/packages/views/star-prompt/index.ts
+index a86496434..2b728adfc 100644
+--- a/packages/views/star-prompt/index.ts
++++ b/packages/views/star-prompt/index.ts
+@@ -1 +1,6 @@
+-export { StarPrompt } from "./star-prompt";
++// paswolf: the "Star us on GitHub" card never opens. Web and desktop mount it
++// through this barrel; star-prompt.tsx and its tests stay as upstream wrote
++// them. The help menu's own star entry is unaffected.
++export function StarPrompt() {
++  return null;
++}
+-- 
+2.56.1
+

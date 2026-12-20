@@ -1,0 +1,47 @@
+From b042163a318873a82e40bbe2e7dfaf7ee7864e9b Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Sun, 20 Dec 2026 12:26:16 +0100
+Subject: [PATCH 22/23] fix(onboarding): stop opening the source survey
+
+Stub SourceBackfillModal in the onboarding barrel, which the web and
+desktop shells mount it through, so "How did you hear about Multica?"
+never opens. The real component and its tests stay unchanged; the
+launch offer coordination test now imports it from its own file.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ packages/views/billing/launch-offer-coordination.test.tsx | 2 +-
+ packages/views/onboarding/index.ts                        | 7 ++++++-
+ 2 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/packages/views/billing/launch-offer-coordination.test.tsx b/packages/views/billing/launch-offer-coordination.test.tsx
+index a4678f63f..36df3b152 100644
+--- a/packages/views/billing/launch-offer-coordination.test.tsx
++++ b/packages/views/billing/launch-offer-coordination.test.tsx
+@@ -12,7 +12,7 @@ import { notificationPreferenceKeys } from "@multica/core/notification-preferenc
+ import { useSessionPromptStore } from "@multica/core/session-prompt";
+ import type { User, WorkspaceSubscriptionSummary } from "@multica/core/types";
+ import { AutoArchivePromptDialog } from "../inbox/components/auto-archive-prompt-dialog";
+-import { SourceBackfillModal } from "../onboarding";
++import { SourceBackfillModal } from "../onboarding/source-backfill-modal";
+ import { renderWithI18n } from "../test/i18n";
+ import { WorkspaceTrialNotices } from "./trial-notices";
+ 
+diff --git a/packages/views/onboarding/index.ts b/packages/views/onboarding/index.ts
+index a678bb3c1..5c2d9e900 100644
+--- a/packages/views/onboarding/index.ts
++++ b/packages/views/onboarding/index.ts
+@@ -5,4 +5,9 @@ export {
+ } from "./onboarding-flow";
+ export { CliInstallInstructions } from "./steps/cli-install-instructions";
+ export { CloudWaitlistExpand } from "./components/cloud-waitlist-expand";
+-export { SourceBackfillModal } from "./source-backfill-modal";
++// paswolf: the "How did you hear about Multica?" survey never opens. Web and
++// desktop mount it through this barrel; source-backfill-modal.tsx and its tests
++// stay as upstream wrote them.
++export function SourceBackfillModal() {
++  return null;
++}
+-- 
+2.56.1
+

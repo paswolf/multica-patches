@@ -1,7 +1,7 @@
-From 9f50d84244c2896816323fbc4b2e24a03174494c Mon Sep 17 00:00:00 2001
+From 8ef33faac3feb7d23df021f6e5299144d7ee5742 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 16:05:28 +0100
-Subject: [PATCH 12/12] fix(privacy): move fork defaults into the deploy
+Subject: [PATCH 12/23] fix(privacy): move fork defaults into the deploy
  overlays
 
 Keep upstream values.yaml and docker-compose.selfhost.yml unchanged so
@@ -186,7 +186,7 @@ index fbe38d52f..afed0911a 100644
 +    themeStore:
 +      registryUrl: "off"
 diff --git a/deploy/helm/multica/values.yaml b/deploy/helm/multica/values.yaml
-index 8046bed8e..111223a0a 100644
+index 2aa34bc11..5cfd3fde9 100644
 --- a/deploy/helm/multica/values.yaml
 +++ b/deploy/helm/multica/values.yaml
 @@ -188,14 +188,14 @@ backend:
@@ -267,10 +267,10 @@ index d82c4e54a..0e7c80903 100644
 -    image: ghcr.io/paswolf/multica-web:${MULTICA_IMAGE_TAG:-latest}
 +    image: ghcr.io/paswolf/multica-web:${PASWOLF_IMAGE_TAG:?set PASWOLF_IMAGE_TAG to a fork release tag such as v0.15.0-paswolf.1}
 diff --git a/server/cmd/server/router.go b/server/cmd/server/router.go
-index 1e4b788d8..bb663a262 100644
+index 550670305..4738ffb93 100644
 --- a/server/cmd/server/router.go
 +++ b/server/cmd/server/router.go
-@@ -3347,12 +3347,18 @@ func optionalUUID(s string) pgtype.UUID {
+@@ -3430,12 +3430,18 @@ func optionalUUID(s string) pgtype.UUID {
  	return util.MustParseUUID(s)
  }
  

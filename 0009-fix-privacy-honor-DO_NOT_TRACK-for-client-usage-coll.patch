@@ -1,7 +1,7 @@
-From 674b8b589c14de958ed812e5aeb6bf6fac932f41 Mon Sep 17 00:00:00 2001
+From c6e791f529652bac61d97b3a89eab63dd70de900 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 12:54:33 +0100
-Subject: [PATCH 09/12] fix(privacy): honor DO_NOT_TRACK for client usage
+Subject: [PATCH 09/23] fix(privacy): honor DO_NOT_TRACK for client usage
  collection
 
 - The Helm chart now defaults to DO_NOT_TRACK=1 and disables the VCS integration surface.
@@ -28,7 +28,7 @@ index 9090733dc..2a58bdabf 100644
    (4 critical, 105 high, 143 medium, 34 low) — 285 npm, 1 Go (`chi`). Critical
    fixes are tracked as local commits, not folded into unrelated changes.
 diff --git a/deploy/helm/multica/values.yaml b/deploy/helm/multica/values.yaml
-index 111223a0a..8046bed8e 100644
+index 5cfd3fde9..2aa34bc11 100644
 --- a/deploy/helm/multica/values.yaml
 +++ b/deploy/helm/multica/values.yaml
 @@ -188,14 +188,14 @@ backend:
@@ -55,19 +55,19 @@ index 111223a0a..8046bed8e 100644
      # registryUrl points it at another registry's index.json. Empty keeps the
      # official registry.
 diff --git a/server/cmd/server/main.go b/server/cmd/server/main.go
-index e5678d753..2fdb3bf9b 100644
+index 0e826a0a5..b1fc5966b 100644
 --- a/server/cmd/server/main.go
 +++ b/server/cmd/server/main.go
-@@ -723,6 +723,7 @@ func main() {
- 		HeartbeatScheduler:  heartbeatScheduler,
- 		LLMMaxRetries:       llmMaxRetries,
+@@ -767,6 +767,7 @@ func main() {
  		LLMDisableThinking:  llmDisableThinking,
+ 		APIRateLimitRedis:   apiRateLimitRedis,
+ 		CacheRedis:          cacheRedis,
 +		DisableClientUsage:  !telemetryConfig.Enabled,
  	})
  	// member_delegation_day exists only for self-host telemetry; DO_NOT_TRACK
  	// stops writing it as well as sending the snapshot.
 diff --git a/server/cmd/server/router.go b/server/cmd/server/router.go
-index 879a8ac49..1e4b788d8 100644
+index dce28b04f..550670305 100644
 --- a/server/cmd/server/router.go
 +++ b/server/cmd/server/router.go
 @@ -260,6 +260,10 @@ func NewRouter(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus, analytics
@@ -81,7 +81,7 @@ index 879a8ac49..1e4b788d8 100644
  	// AgentSecrets seals agent env / args / MCP config at rest. Nil keeps
  	// plaintext storage; main loads it with loadAgentSecrets.
  	AgentSecrets        *agentsecret.Codec
-@@ -2006,7 +2010,16 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
+@@ -2071,7 +2075,16 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
  		r.Post("/api/auth/refresh", h.RefreshSession)
  		r.Post("/api/upload-file", h.UploadFile)
  		r.Post("/api/feedback", h.CreateFeedback)

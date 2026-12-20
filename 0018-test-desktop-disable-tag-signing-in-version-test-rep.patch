@@ -1,0 +1,27 @@
+From 31f1297511e397f23e298f44bdbe6062db4dbe90 Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Sat, 19 Dec 2026 21:00:35 +0100
+Subject: [PATCH 18/23] test(desktop): disable tag signing in version test
+ repos
+
+- initRepo already disables commit signing; tag signing in the user's
+  global git config made the test's lightweight tags open an editor.
+---
+ apps/desktop/scripts/package.test.mjs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/apps/desktop/scripts/package.test.mjs b/apps/desktop/scripts/package.test.mjs
+index 29598e1a9..c8a8f3c78 100644
+--- a/apps/desktop/scripts/package.test.mjs
++++ b/apps/desktop/scripts/package.test.mjs
+@@ -118,6 +118,7 @@ describe("deriveVersion (real git describe)", { timeout: 30_000 }, () => {
+     run("config", "user.email", "test@multica.ai");
+     run("config", "user.name", "test");
+     run("config", "commit.gpgsign", "false");
++    run("config", "tag.gpgsign", "false");
+     run("commit", "-q", "--allow-empty", "-m", "root");
+     return { dir, run };
+   }
+-- 
+2.56.1
+

@@ -1,7 +1,7 @@
-From ea6cbc319389b264b07a912547299006702c702b Mon Sep 17 00:00:00 2001
+From 6fe0c76cae3c7853658199acd3f53b42bc931024 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 15:44:50 +0100
-Subject: [PATCH 02/12] chore(local): disable automatic workflows
+Subject: [PATCH 02/23] chore(local): disable automatic workflows
 
 - Every workflow is manual dispatch only; promote-release keeps workflow_call.
 - No push, pull_request, or schedule trigger can start a run in this fork.
@@ -15,10 +15,10 @@ Subject: [PATCH 02/12] chore(local): disable automatic workflows
  6 files changed, 18 insertions(+), 67 deletions(-)
 
 diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
-index e508453e5..9e2054d6d 100644
+index 1a9bfdec5..be4305876 100644
 --- a/.github/workflows/ci.yml
 +++ b/.github/workflows/ci.yml
-@@ -1,26 +1,16 @@
+@@ -1,12 +1,6 @@
  name: CI
  
  on:
@@ -29,6 +29,11 @@ index e508453e5..9e2054d6d 100644
 -  schedule:
 -    - cron: "23 3 * * *"
    workflow_dispatch:
+ 
+ # Every job reads the repository and writes nothing with the job token.
+@@ -14,18 +8,14 @@ on:
+ permissions:
+   contents: read
  
 -# Only a PR's runs supersede each other. A push filters paths against the
 -# commit just before it, so a cancelled main run's scope is never re-checked
@@ -48,13 +53,13 @@ index e508453e5..9e2054d6d 100644
    changes:
      runs-on: ubuntu-latest
      permissions:
-@@ -56,12 +46,12 @@ jobs:
+@@ -63,12 +53,12 @@ jobs:
  
        - name: Filter paths
          id: filter
 -        if: github.event_name == 'pull_request' || github.event_name == 'push'
 +        if: github.event_name == 'pull_request'
-         uses: dorny/paths-filter@v3
+         uses: dorny/paths-filter@v3.0.4
          with:
 -          # Pushes compare before/head SHAs. PRs use the pull-request file API;
 -          # paths-filter ignores base/ref for pull_request events.
@@ -66,7 +71,7 @@ index e508453e5..9e2054d6d 100644
            filters: .github/ci-paths.json
  
 diff --git a/.github/workflows/composio-spec-drift.yml b/.github/workflows/composio-spec-drift.yml
-index d2c43712b..94263358e 100644
+index 7bf19357d..cad107a00 100644
 --- a/.github/workflows/composio-spec-drift.yml
 +++ b/.github/workflows/composio-spec-drift.yml
 @@ -9,8 +9,6 @@ name: Composio spec drift
@@ -79,7 +84,7 @@ index d2c43712b..94263358e 100644
  permissions:
    contents: read
 diff --git a/.github/workflows/migration-numbers.yml b/.github/workflows/migration-numbers.yml
-index 525031fc7..f72daf561 100644
+index 0595f99bd..ea1972030 100644
 --- a/.github/workflows/migration-numbers.yml
 +++ b/.github/workflows/migration-numbers.yml
 @@ -3,23 +3,12 @@ name: Migration numbers
@@ -110,10 +115,10 @@ index 525031fc7..f72daf561 100644
    group: ${{ github.workflow }}-${{ github.event.pull_request.number || 'open-prs' }}
    cancel-in-progress: true
 diff --git a/.github/workflows/mobile-verify.yml b/.github/workflows/mobile-verify.yml
-index 3e7e8cbc3..262555946 100644
+index e76439a12..b9fe0d9bb 100644
 --- a/.github/workflows/mobile-verify.yml
 +++ b/.github/workflows/mobile-verify.yml
-@@ -21,31 +21,9 @@ name: Mobile Verify
+@@ -21,35 +21,13 @@ name: Mobile Verify
  # selected, otherwise frontend-quality handles docs/mobile-only changes.
  
  on:
@@ -141,6 +146,10 @@ index 3e7e8cbc3..262555946 100644
 -      - ".github/workflows/mobile-verify.yml"
 +  workflow_dispatch:
  
+ # The job reads the repository and writes nothing with the job token.
+ permissions:
+   contents: read
+ 
 -# Same rule as ci.yml: the push path filter only sees the commits in that
 -# push, so a cancelled main run would never be re-checked.
 +# Same concurrency rule as ci.yml.
@@ -148,7 +157,7 @@ index 3e7e8cbc3..262555946 100644
    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 diff --git a/.github/workflows/openclaw-config-smoke.yml b/.github/workflows/openclaw-config-smoke.yml
-index 49a7bc529..4072ac454 100644
+index 0fe333233..5c9b8ebcb 100644
 --- a/.github/workflows/openclaw-config-smoke.yml
 +++ b/.github/workflows/openclaw-config-smoke.yml
 @@ -2,8 +2,6 @@ name: OpenClaw config compatibility smoke
@@ -161,7 +170,7 @@ index 49a7bc529..4072ac454 100644
  permissions:
    contents: read
 diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
-index 554cdb8ee..ec3f58305 100644
+index ab66fee1e..b152d72cb 100644
 --- a/.github/workflows/release.yml
 +++ b/.github/workflows/release.yml
 @@ -1,19 +1,17 @@
