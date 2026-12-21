@@ -1,4 +1,4 @@
-From c6e791f529652bac61d97b3a89eab63dd70de900 Mon Sep 17 00:00:00 2001
+From 4f0b219530396b835a0a9c4bbee3e1be693f6143 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 12:54:33 +0100
 Subject: [PATCH 09/23] fix(privacy): honor DO_NOT_TRACK for client usage
@@ -55,10 +55,10 @@ index 5cfd3fde9..2aa34bc11 100644
      # registryUrl points it at another registry's index.json. Empty keeps the
      # official registry.
 diff --git a/server/cmd/server/main.go b/server/cmd/server/main.go
-index 0e826a0a5..b1fc5966b 100644
+index dc83fcac6..7634c88a8 100644
 --- a/server/cmd/server/main.go
 +++ b/server/cmd/server/main.go
-@@ -767,6 +767,7 @@ func main() {
+@@ -768,6 +768,7 @@ func main() {
  		LLMDisableThinking:  llmDisableThinking,
  		APIRateLimitRedis:   apiRateLimitRedis,
  		CacheRedis:          cacheRedis,
@@ -67,10 +67,10 @@ index 0e826a0a5..b1fc5966b 100644
  	// member_delegation_day exists only for self-host telemetry; DO_NOT_TRACK
  	// stops writing it as well as sending the snapshot.
 diff --git a/server/cmd/server/router.go b/server/cmd/server/router.go
-index dce28b04f..550670305 100644
+index ded58fee2..8fb75b110 100644
 --- a/server/cmd/server/router.go
 +++ b/server/cmd/server/router.go
-@@ -260,6 +260,10 @@ func NewRouter(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus, analytics
+@@ -261,6 +261,10 @@ func NewRouter(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus, analytics
  }
  
  type RouterOptions struct {
@@ -81,7 +81,7 @@ index dce28b04f..550670305 100644
  	// AgentSecrets seals agent env / args / MCP config at rest. Nil keeps
  	// plaintext storage; main loads it with loadAgentSecrets.
  	AgentSecrets        *agentsecret.Codec
-@@ -2071,7 +2075,16 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
+@@ -2077,7 +2081,16 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
  		r.Post("/api/auth/refresh", h.RefreshSession)
  		r.Post("/api/upload-file", h.UploadFile)
  		r.Post("/api/feedback", h.CreateFeedback)

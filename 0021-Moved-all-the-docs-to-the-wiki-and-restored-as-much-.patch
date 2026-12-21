@@ -1,4 +1,4 @@
-From 8fd3b583759223848eefe83ffa244441f5c0c3d5 Mon Sep 17 00:00:00 2001
+From a0f86ba959b6b4a311ea28fbb24716d091548c10 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sun, 20 Dec 2026 11:09:32 +0100
 Subject: [PATCH 21/23] Moved all the docs to the wiki and restored as much of
@@ -6,10 +6,10 @@ Subject: [PATCH 21/23] Moved all the docs to the wiki and restored as much of
 
 ---
  .env.example.paswolf                          |  31 ++
- .github/workflows/ci.yml                      |  24 +-
+ .github/workflows/ci.yml                      |  27 +-
  .github/workflows/composio-spec-drift.yml     |   2 +
- .github/workflows/migration-numbers.yml       |  17 +-
- .github/workflows/mobile-verify.yml           |  26 +-
+ .github/workflows/migration-numbers.yml       |  19 +-
+ .github/workflows/mobile-verify.yml           |  27 +-
  .github/workflows/openclaw-config-smoke.yml   |   2 +
  .github/workflows/release.yml                 |  14 +-
  CHANGELOG_PASWOLF.md                          | 135 -------
@@ -110,7 +110,7 @@ Subject: [PATCH 21/23] Moved all the docs to the wiki and restored as much of
  server/internal/middleware/auth.go            |   7 +-
  server/internal/middleware/session_renewal.go |   5 +-
  .../middleware/session_renewal_test.go        |  25 +-
- 105 files changed, 1259 insertions(+), 2018 deletions(-)
+ 105 files changed, 1265 insertions(+), 2018 deletions(-)
  create mode 100644 .env.example.paswolf
  delete mode 100644 CHANGELOG_PASWOLF.md
  delete mode 100644 PASWOLF_UPGRADE.md
@@ -158,10 +158,10 @@ index 000000000..0a79e078a
 +# ANALYTICS_DISABLED=true or 1 overrides the key. DO_NOT_TRACK does not.
 +# Self-host Compose does not forward the key automatically.
 diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
-index be4305876..1a9bfdec5 100644
+index e7467531d..ea0eddc7b 100644
 --- a/.github/workflows/ci.yml
 +++ b/.github/workflows/ci.yml
-@@ -1,6 +1,12 @@
+@@ -1,6 +1,13 @@
  name: CI
  
  on:
@@ -169,12 +169,13 @@ index be4305876..1a9bfdec5 100644
 +    branches: [main]
 +  pull_request:
 +    branches: [main]
++  merge_group:
 +  schedule:
 +    - cron: "23 3 * * *"
    workflow_dispatch:
  
  # Every job reads the repository and writes nothing with the job token.
-@@ -8,14 +14,18 @@ on:
+@@ -8,14 +15,20 @@ on:
  permissions:
    contents: read
  
@@ -191,12 +192,14 @@ index be4305876..1a9bfdec5 100644
  
  jobs:
 -  # Manual runs validate all scopes, including platform stress tests.
-+  # PRs and main pushes use the same paths. Scheduled/manual runs validate all
-+  # scopes, including platform stress tests, without charging every merge for them.
++  # PRs and main pushes use the same paths. Merge queue runs validate every
++  # product scope against the combined merge commit before landing on main.
++  # Scheduled/manual full runs also run daily platform stress tests and bypass
++  # Turbo cache replay without charging every merge for them.
    changes:
      runs-on: ubuntu-latest
      permissions:
-@@ -53,12 +63,12 @@ jobs:
+@@ -56,12 +69,12 @@ jobs:
  
        - name: Filter paths
          id: filter
@@ -227,10 +230,10 @@ index cad107a00..7bf19357d 100644
  permissions:
    contents: read
 diff --git a/.github/workflows/migration-numbers.yml b/.github/workflows/migration-numbers.yml
-index ea1972030..0595f99bd 100644
+index 23682ea2e..feacab217 100644
 --- a/.github/workflows/migration-numbers.yml
 +++ b/.github/workflows/migration-numbers.yml
-@@ -3,12 +3,23 @@ name: Migration numbers
+@@ -3,12 +3,25 @@ name: Migration numbers
  # A PR's CI checks migration numbers only against the main it was pushed onto.
  # When main later gains a migration with the same number, nothing conflicts
  # textually and the PR stays green; merging it turns main red (MUL-9832).
@@ -246,6 +249,7 @@ index ea1972030..0595f99bd 100644
 +      - "server/migrations/**"
 +      - "scripts/check-migration-numbers.mjs"
 +      - ".github/workflows/migration-numbers.yml"
++  merge_group:
 +  push:
 +    branches: [main]
 +    paths:
@@ -254,14 +258,15 @@ index ea1972030..0595f99bd 100644
  
 -# A newer sweep supersedes an older one: it re-checks every open PR anyway.
 +# A newer main supersedes an older sweep: it re-checks every open PR anyway.
++# Merge queue runs get unique groups and never cancel each other or a sweep.
  concurrency:
-   group: ${{ github.workflow }}-${{ github.event.pull_request.number || 'open-prs' }}
-   cancel-in-progress: true
+   group: ${{ github.workflow }}-${{ github.event_name == 'merge_group' && github.run_id || github.event.pull_request.number || 'open-prs' }}
+   cancel-in-progress: ${{ github.event_name != 'merge_group' }}
 diff --git a/.github/workflows/mobile-verify.yml b/.github/workflows/mobile-verify.yml
-index b9fe0d9bb..e76439a12 100644
+index b9fe0d9bb..5050c243e 100644
 --- a/.github/workflows/mobile-verify.yml
 +++ b/.github/workflows/mobile-verify.yml
-@@ -21,13 +21,35 @@ name: Mobile Verify
+@@ -21,13 +21,36 @@ name: Mobile Verify
  # selected, otherwise frontend-quality handles docs/mobile-only changes.
  
  on:
@@ -288,6 +293,7 @@ index b9fe0d9bb..e76439a12 100644
 +      - "pnpm-workspace.yaml"
 +      - "turbo.json"
 +      - ".github/workflows/mobile-verify.yml"
++  merge_group:
  
  # The job reads the repository and writes nothing with the job token.
  permissions:
@@ -484,7 +490,7 @@ index 58c19267a..000000000
 -- Fork tags use `-paswolf.<n>` so they never collide with upstream tags, and
 -  CLI self-update intentionally ignores them.
 diff --git a/CLI_AND_DAEMON.md b/CLI_AND_DAEMON.md
-index c851a8ee3..30689dc2d 100644
+index cc6e29412..a36a76d31 100644
 --- a/CLI_AND_DAEMON.md
 +++ b/CLI_AND_DAEMON.md
 @@ -4,16 +4,22 @@ The `multica` CLI connects your local machine to Multica. It handles authenticat
@@ -879,7 +885,7 @@ index 9da50a7d3..000000000
 -
 -Rebase and reset rewrite history; `just push` uses `--force-with-lease`.
 diff --git a/SELF_HOSTING.md b/SELF_HOSTING.md
-index 7f092bca7..e1479ce19 100644
+index b32e46474..5e50e61fa 100644
 --- a/SELF_HOSTING.md
 +++ b/SELF_HOSTING.md
 @@ -19,10 +19,16 @@ The self-hosted API server sends one first-party, deployment-level anonymous sna
@@ -941,12 +947,12 @@ index 7f092bca7..e1479ce19 100644
  make selfhost
  ```
  
--`make selfhost` automatically creates `.env` from the example, generates a random `JWT_SECRET`, and starts all services via Docker Compose.
-+`make selfhost` creates `.env` when missing, generates random JWT and database secrets, and starts the services via Docker Compose. If you run Compose directly, set a unique `POSTGRES_PASSWORD` before initializing the database: the default `multica` is public. Self-host Compose does not publish PostgreSQL to the host; the development Compose file binds it to loopback. Changing `.env` does not rotate a password in an existing PostgreSQL volume.
+-When `.env` is missing, `make selfhost` and `make selfhost-build` copy `.env.example` and generate random values for `JWT_SECRET`, `POSTGRES_PASSWORD` and `MULTICA_VCS_SECRET_KEY`. They reuse an existing `.env`.
++When `.env` is missing, `make selfhost` and `make selfhost-build` copy `.env.example` and generate random values for `JWT_SECRET`, `POSTGRES_PASSWORD` and `MULTICA_VCS_SECRET_KEY`. They reuse an existing `.env`. If you run Compose directly, set a unique `POSTGRES_PASSWORD` before initializing the database: the default `multica` is public. Self-host Compose does not publish PostgreSQL to the host; the development Compose file binds it to loopback. Changing `.env` does not rotate a password in an existing PostgreSQL volume.
  
  By default it pulls the latest stable release images from GHCR. To build the backend/web from your current checkout instead, run `make selfhost-build`.
  If the selected GHCR tag has not been published yet, `make selfhost` now tells you to fall back to `make selfhost-build`.
-@@ -118,7 +118,7 @@ Each team member who wants to run AI agents locally needs to:
+@@ -127,7 +127,7 @@ Each team member who wants to run AI agents locally needs to:
  ### a) Install the CLI and an AI agent
  
  ```bash
@@ -955,7 +961,7 @@ index 7f092bca7..e1479ce19 100644
  ```
  
  You also need at least one AI agent CLI installed:
-@@ -474,7 +474,7 @@ External cron / systemd timer / Kubernetes `CronJob` setups that call `SELECT ro
+@@ -483,7 +483,7 @@ External cron / systemd timer / Kubernetes `CronJob` setups that call `SELECT ro
  If you installed via the install script:
  
  ```bash
@@ -965,17 +971,17 @@ index 7f092bca7..e1479ce19 100644
  
  If you cloned the repo manually:
 diff --git a/SELF_HOSTING_ADVANCED.md b/SELF_HOSTING_ADVANCED.md
-index 15c6edd2a..954c44d7d 100644
+index bd5b5009f..831800e5a 100644
 --- a/SELF_HOSTING_ADVANCED.md
 +++ b/SELF_HOSTING_ADVANCED.md
 @@ -199,7 +199,7 @@ existed are fixed without a backfill.
  |----------|-------------|
- | `COOKIE_DOMAIN` | Optional `Domain` attribute for session + CloudFront cookies. **Leave empty** for single-host deployments (localhost, LAN IP, or a single hostname). Only set it when the frontend and backend sit on different subdomains of one registered domain (e.g. `.example.com`). **Do not use an IP literal** — RFC 6265 forbids IP addresses in the cookie `Domain` attribute and browsers will drop such `Set-Cookie` headers. |
+ | `COOKIE_DOMAIN` | Optional `Domain` attribute for session + CloudFront cookies. **Leave empty** for single-host deployments (localhost, LAN IP, or a single hostname). For browser requests to a separate API subdomain, use the narrowest shared parent (e.g. `.example.com`). **Do not use an IP literal** — RFC 6265 forbids IP addresses in the cookie `Domain` attribute and browsers will drop such `Set-Cookie` headers. |
  
 -The `Secure` flag on session cookies is derived automatically from the scheme of `FRONTEND_ORIGIN`: HTTPS origins get `Secure` cookies; plain-HTTP origins (LAN / private-network self-host) get non-secure cookies so the browser can actually store them.
 +Session and CSRF cookies are marked `Secure` when `FRONTEND_ORIGIN` is HTTPS, the request uses TLS directly, or a peer listed in `MULTICA_TRUSTED_PROXIES` reports HTTPS via `X-Forwarded-Proto`. The edge proxy must overwrite any client-supplied value with the public scheme. Without these HTTPS signals, plain-HTTP local deployments can still set cookies.
  
- If the frontend and backend are served from different hostnames, `COOKIE_DOMAIN` is **required**, not optional: the browser must be able to read the `multica_csrf` cookie from the page's own origin to send the `X-CSRF-Token` header, and without it every write request fails with `403 {"error":"CSRF validation failed"}`. Scope it to the narrowest parent domain that covers both hosts — it also shares the `multica_auth` session cookie with every host under that domain. See [Reverse Proxy](#reverse-proxy) for the full split-domain configuration and its trust requirements.
+ Leave `COOKIE_DOMAIN` empty when the browser uses the app host for both the UI and API, even if daemons use a separate API host. When the browser calls a different API host directly, it needs a shared cookie domain to read the CSRF value and send the `X-CSRF-Token` header on writes. That domain also shares the `multica_auth` session cookie with every host under it. See [Reverse Proxy](#reverse-proxy) for the split-domain configuration and its trust requirements.
  
 diff --git a/SELF_HOSTING_AI.md b/SELF_HOSTING_AI.md
 index 62888cbc3..bb4f7cd3a 100644
@@ -1293,7 +1299,7 @@ index db23a68cc..b2747f95e 100644
    }
  }
 diff --git a/apps/docs/content/docs/cli.fr.mdx b/apps/docs/content/docs/cli.fr.mdx
-index 551db0fe1..419e032a3 100644
+index 18e4b65fe..733a0b751 100644
 --- a/apps/docs/content/docs/cli.fr.mdx
 +++ b/apps/docs/content/docs/cli.fr.mdx
 @@ -14,13 +14,7 @@ Le CLI Multica sert à la fois à connecter des runtimes locaux et à gérer, de
@@ -1328,7 +1334,7 @@ index 551db0fe1..419e032a3 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.ja.mdx b/apps/docs/content/docs/cli.ja.mdx
-index 0fe60418d..2c63c9456 100644
+index 7ea11f089..7cbc41c8a 100644
 --- a/apps/docs/content/docs/cli.ja.mdx
 +++ b/apps/docs/content/docs/cli.ja.mdx
 @@ -14,13 +14,7 @@ Multica CLI は、ローカルのランタイムを接続する役割と、タ
@@ -1363,7 +1369,7 @@ index 0fe60418d..2c63c9456 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.ko.mdx b/apps/docs/content/docs/cli.ko.mdx
-index d649944a1..ed50a333b 100644
+index 2708f3de6..d0fa5bd48 100644
 --- a/apps/docs/content/docs/cli.ko.mdx
 +++ b/apps/docs/content/docs/cli.ko.mdx
 @@ -14,13 +14,7 @@ Multica CLI는 로컬 런타임을 연결할 뿐 아니라 터미널에서 워
@@ -1398,7 +1404,7 @@ index d649944a1..ed50a333b 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.mdx b/apps/docs/content/docs/cli.mdx
-index c2dd4bb25..c1ca047e3 100644
+index 8af03a32e..604398cfa 100644
 --- a/apps/docs/content/docs/cli.mdx
 +++ b/apps/docs/content/docs/cli.mdx
 @@ -14,13 +14,7 @@ The Multica CLI both connects local runtimes and manages workspaces, issues, age
@@ -1433,7 +1439,7 @@ index c2dd4bb25..c1ca047e3 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.pt-BR.mdx b/apps/docs/content/docs/cli.pt-BR.mdx
-index f31088192..37ff817e7 100644
+index 15131e48b..41949f6fb 100644
 --- a/apps/docs/content/docs/cli.pt-BR.mdx
 +++ b/apps/docs/content/docs/cli.pt-BR.mdx
 @@ -14,13 +14,7 @@ A CLI do Multica conecta runtimes locais e gerencia espaços de trabalho, tarefa
@@ -1468,7 +1474,7 @@ index f31088192..37ff817e7 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.zh-Hant.mdx b/apps/docs/content/docs/cli.zh-Hant.mdx
-index be8be6979..cbffb035c 100644
+index 6b5c597f7..f58cad27a 100644
 --- a/apps/docs/content/docs/cli.zh-Hant.mdx
 +++ b/apps/docs/content/docs/cli.zh-Hant.mdx
 @@ -14,13 +14,7 @@ Multica CLI 既負責連線本機執行時，也可以在終端中管理工作
@@ -1503,7 +1509,7 @@ index be8be6979..cbffb035c 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.zh.mdx b/apps/docs/content/docs/cli.zh.mdx
-index f0e36a254..d3bf7c009 100644
+index 5192efce2..3223d012a 100644
 --- a/apps/docs/content/docs/cli.zh.mdx
 +++ b/apps/docs/content/docs/cli.zh.mdx
 @@ -14,13 +14,7 @@ Multica CLI 既负责连接本机运行时，也可以在终端中管理工作
@@ -1538,7 +1544,7 @@ index f0e36a254..d3bf7c009 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cloud-quickstart.fr.mdx b/apps/docs/content/docs/cloud-quickstart.fr.mdx
-index f34238c15..2c9e76abb 100644
+index c505ec832..c24737446 100644
 --- a/apps/docs/content/docs/cloud-quickstart.fr.mdx
 +++ b/apps/docs/content/docs/cloud-quickstart.fr.mdx
 @@ -32,7 +32,7 @@ Les agents exécutent le travail sur les ordinateurs que vous connectez. Ouvrez
@@ -1560,7 +1566,7 @@ index f34238c15..2c9e76abb 100644
  ```
  
 diff --git a/apps/docs/content/docs/cloud-quickstart.ja.mdx b/apps/docs/content/docs/cloud-quickstart.ja.mdx
-index d370964af..0b5eaf454 100644
+index f7fd6a9a0..4f8012d6a 100644
 --- a/apps/docs/content/docs/cloud-quickstart.ja.mdx
 +++ b/apps/docs/content/docs/cloud-quickstart.ja.mdx
 @@ -32,7 +32,7 @@ Web（[multica.ai](https://multica.ai)）または [Multica Desktop](https://mul
@@ -1582,7 +1588,7 @@ index d370964af..0b5eaf454 100644
  ```
  
 diff --git a/apps/docs/content/docs/cloud-quickstart.ko.mdx b/apps/docs/content/docs/cloud-quickstart.ko.mdx
-index 8fb3c3ebb..3d561ae74 100644
+index 5fb5af076..50fa040fb 100644
 --- a/apps/docs/content/docs/cloud-quickstart.ko.mdx
 +++ b/apps/docs/content/docs/cloud-quickstart.ko.mdx
 @@ -32,7 +32,7 @@ Web([multica.ai](https://multica.ai)) 또는 [Multica Desktop](https://multica.a
@@ -1604,7 +1610,7 @@ index 8fb3c3ebb..3d561ae74 100644
  ```
  
 diff --git a/apps/docs/content/docs/cloud-quickstart.mdx b/apps/docs/content/docs/cloud-quickstart.mdx
-index 956fc290e..ef4a9a0db 100644
+index 08864424d..63533face 100644
 --- a/apps/docs/content/docs/cloud-quickstart.mdx
 +++ b/apps/docs/content/docs/cloud-quickstart.mdx
 @@ -32,7 +32,7 @@ Agents execute work on the computers you connect. Open **Runtimes** under **Team
@@ -1626,7 +1632,7 @@ index 956fc290e..ef4a9a0db 100644
  ```
  
 diff --git a/apps/docs/content/docs/cloud-quickstart.pt-BR.mdx b/apps/docs/content/docs/cloud-quickstart.pt-BR.mdx
-index cb487688b..523cd569c 100644
+index 44fa0698d..7da3d221a 100644
 --- a/apps/docs/content/docs/cloud-quickstart.pt-BR.mdx
 +++ b/apps/docs/content/docs/cloud-quickstart.pt-BR.mdx
 @@ -32,7 +32,7 @@ Os agentes executam o trabalho nos computadores que você conecta. Abra **Runtim
@@ -1648,7 +1654,7 @@ index cb487688b..523cd569c 100644
  ```
  
 diff --git a/apps/docs/content/docs/cloud-quickstart.zh-Hant.mdx b/apps/docs/content/docs/cloud-quickstart.zh-Hant.mdx
-index 9d97498ed..6ace71d44 100644
+index 415f886fd..51ea90611 100644
 --- a/apps/docs/content/docs/cloud-quickstart.zh-Hant.mdx
 +++ b/apps/docs/content/docs/cloud-quickstart.zh-Hant.mdx
 @@ -32,7 +32,7 @@ AI 代理在你連線的電腦上執行工作。開啟側邊欄 **團隊** 下
@@ -1670,7 +1676,7 @@ index 9d97498ed..6ace71d44 100644
  ```
  
 diff --git a/apps/docs/content/docs/cloud-quickstart.zh.mdx b/apps/docs/content/docs/cloud-quickstart.zh.mdx
-index 372dfac0a..12146f38d 100644
+index 4ea3e3e31..25c812836 100644
 --- a/apps/docs/content/docs/cloud-quickstart.zh.mdx
 +++ b/apps/docs/content/docs/cloud-quickstart.zh.mdx
 @@ -32,7 +32,7 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
@@ -1783,7 +1789,7 @@ index 07e792314..1e297a8c2 100644
  按下面三步处理：
  
 diff --git a/apps/docs/content/docs/environment-variables.fr.mdx b/apps/docs/content/docs/environment-variables.fr.mdx
-index a38f871ac..3ac2dafaf 100644
+index 5486a7c36..41a9458a3 100644
 --- a/apps/docs/content/docs/environment-variables.fr.mdx
 +++ b/apps/docs/content/docs/environment-variables.fr.mdx
 @@ -197,7 +197,7 @@ Utilisez `ATTACHMENT_DOWNLOAD_MODE=proxy` lorsque le point de terminaison — un
@@ -1805,7 +1811,7 @@ index a38f871ac..3ac2dafaf 100644
  
  - [Connexion et inscription](/auth-setup) — méthodes de connexion et restrictions d'inscription.
 diff --git a/apps/docs/content/docs/environment-variables.ja.mdx b/apps/docs/content/docs/environment-variables.ja.mdx
-index b503b6bab..fda2887f8 100644
+index 350a3ffc8..79a500f52 100644
 --- a/apps/docs/content/docs/environment-variables.ja.mdx
 +++ b/apps/docs/content/docs/environment-variables.ja.mdx
 @@ -197,7 +197,7 @@ Word（`.docx`）、Excel（`.xlsx`、`.xls`）、アーカイブ（`.zip`、`.t
@@ -1827,7 +1833,7 @@ index b503b6bab..fda2887f8 100644
  
  - [ログインとサインアップ](/auth-setup) — ログイン方式とサインアップ制限。
 diff --git a/apps/docs/content/docs/environment-variables.ko.mdx b/apps/docs/content/docs/environment-variables.ko.mdx
-index e90e08a48..6f8f39a5a 100644
+index 6066c0ab2..2bfc9caba 100644
 --- a/apps/docs/content/docs/environment-variables.ko.mdx
 +++ b/apps/docs/content/docs/environment-variables.ko.mdx
 @@ -197,7 +197,7 @@ Word(`.docx`), Excel(`.xlsx`, `.xls`), 압축 파일(`.zip`, `.tar`, `.tar.gz`,
@@ -1849,7 +1855,7 @@ index e90e08a48..6f8f39a5a 100644
  
  - [로그인과 가입](/auth-setup) — 로그인 방식과 가입 제한을 알아봅니다.
 diff --git a/apps/docs/content/docs/environment-variables.mdx b/apps/docs/content/docs/environment-variables.mdx
-index f380ba9ae..6cb3d82a1 100644
+index a60718124..c0c9a3450 100644
 --- a/apps/docs/content/docs/environment-variables.mdx
 +++ b/apps/docs/content/docs/environment-variables.mdx
 @@ -197,7 +197,7 @@ Use `ATTACHMENT_DOWNLOAD_MODE=proxy` when the endpoint — an internal MinIO, fo
@@ -1871,7 +1877,7 @@ index f380ba9ae..6cb3d82a1 100644
  
  - [Sign-in and signup](/auth-setup) — sign-in methods and signup restrictions.
 diff --git a/apps/docs/content/docs/environment-variables.pt-BR.mdx b/apps/docs/content/docs/environment-variables.pt-BR.mdx
-index 33c0ed9a8..5387af6df 100644
+index eddaa6446..73ad799d0 100644
 --- a/apps/docs/content/docs/environment-variables.pt-BR.mdx
 +++ b/apps/docs/content/docs/environment-variables.pt-BR.mdx
 @@ -197,7 +197,7 @@ Use `ATTACHMENT_DOWNLOAD_MODE=proxy` quando o endpoint — um MinIO interno, por
@@ -1893,7 +1899,7 @@ index 33c0ed9a8..5387af6df 100644
  
  - [Login e cadastro](/auth-setup) — métodos de login e restrições de cadastro.
 diff --git a/apps/docs/content/docs/environment-variables.zh-Hant.mdx b/apps/docs/content/docs/environment-variables.zh-Hant.mdx
-index 293edb8d7..2113d5ec8 100644
+index 79676f919..bb044b949 100644
 --- a/apps/docs/content/docs/environment-variables.zh-Hant.mdx
 +++ b/apps/docs/content/docs/environment-variables.zh-Hant.mdx
 @@ -197,7 +197,7 @@ Word（`.docx`）、Excel（`.xlsx`、`.xls`）和壓縮檔（`.zip`、`.tar`、
@@ -1915,7 +1921,7 @@ index 293edb8d7..2113d5ec8 100644
  
  - [登入與註冊](/auth-setup) — 登入方式與註冊限制。
 diff --git a/apps/docs/content/docs/environment-variables.zh.mdx b/apps/docs/content/docs/environment-variables.zh.mdx
-index 53154a94d..925a1a7ff 100644
+index 8cb1ad1ef..6556590c8 100644
 --- a/apps/docs/content/docs/environment-variables.zh.mdx
 +++ b/apps/docs/content/docs/environment-variables.zh.mdx
 @@ -197,7 +197,7 @@ Word（`.docx`）、Excel（`.xlsx`、`.xls`）和压缩包（`.zip`、`.tar`、
@@ -1937,7 +1943,7 @@ index 53154a94d..925a1a7ff 100644
  
  - [登录与注册](/auth-setup) — 登录方式与注册限制。
 diff --git a/apps/docs/content/docs/providers.fr.mdx b/apps/docs/content/docs/providers.fr.mdx
-index 9b97e2990..5d61fbb53 100644
+index c77d345cd..aa9a540ad 100644
 --- a/apps/docs/content/docs/providers.fr.mdx
 +++ b/apps/docs/content/docs/providers.fr.mdx
 @@ -75,11 +75,11 @@ Tous les outils du tableau se connectent de la même façon : le daemon Multica
@@ -1951,11 +1957,11 @@ index 9b97e2990..5d61fbb53 100644
  
 -   Sous Windows, remplacez la première ligne par `irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex`. Les instances auto-hébergées utilisent les commandes du [Démarrage rapide en auto-hébergement](/self-host-quickstart).
 +   Sous Windows, remplacez la première ligne par `irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex`. Les instances auto-hébergées utilisent les commandes du [Démarrage rapide en auto-hébergement](/self-host-quickstart).
- 3. Vérifiez que l'outil apparaît sous cet ordinateur sur la page **Runtimes**, ou avec `multica runtime list`. Après avoir installé un autre outil, lancez `multica daemon restart` ou rouvrez Desktop.
+ 3. Vérifiez que l'outil apparaît sous cet ordinateur sur la page **Runtimes**, ou avec `multica runtime list`. Le daemon en cours d'exécution recherche les nouveaux outils toutes les deux minutes.
  4. [Créez un agent](/agents-create) sur ce runtime et assignez-lui une tâche.
  
 diff --git a/apps/docs/content/docs/providers.ja.mdx b/apps/docs/content/docs/providers.ja.mdx
-index 496c7d270..00b56f14d 100644
+index 4cf465ed1..e6c3c4912 100644
 --- a/apps/docs/content/docs/providers.ja.mdx
 +++ b/apps/docs/content/docs/providers.ja.mdx
 @@ -75,11 +75,11 @@ Amp ではデーモンまたはエージェントの環境に `AMP_API_KEY` も
@@ -1969,11 +1975,11 @@ index 496c7d270..00b56f14d 100644
  
 -   Windows では 1 行目を `irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex` にします。セルフホストのインスタンスでは[セルフホストクイックスタート](/self-host-quickstart)のコマンドを使います。
 +   Windows では 1 行目を `irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex` にします。セルフホストのインスタンスでは[セルフホストクイックスタート](/self-host-quickstart)のコマンドを使います。
- 3. **ランタイム** ページでそのコンピューターの下にツールが表示されていることを確認します。`multica runtime list` でも確認できます。あとで別のツールを入れたら、`multica daemon restart` を実行するかデスクトップアプリを開き直します。
+ 3. **ランタイム** ページでそのコンピューターの下にツールが表示されていることを確認します。`multica runtime list` でも確認できます。起動中のデーモンは 2 分ごとに新しいツールを確認します。
  4. そのランタイムで[エージェントを作成](/agents-create)し、タスクを割り当てます。
  
 diff --git a/apps/docs/content/docs/providers.ko.mdx b/apps/docs/content/docs/providers.ko.mdx
-index a31a1bbb7..900c9f46e 100644
+index 5c577f22e..7a6076bc3 100644
 --- a/apps/docs/content/docs/providers.ko.mdx
 +++ b/apps/docs/content/docs/providers.ko.mdx
 @@ -75,11 +75,11 @@ Amp는 데몬 또는 에이전트 환경에 `AMP_API_KEY`도 필요하며, 저
@@ -1987,11 +1993,11 @@ index a31a1bbb7..900c9f46e 100644
  
 -   Windows에서는 첫 줄을 `irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex`로 바꿉니다. 자체 호스팅 인스턴스는 [자체 호스팅 빠른 시작](/self-host-quickstart)의 명령을 사용합니다.
 +   Windows에서는 첫 줄을 `irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex`로 바꿉니다. 자체 호스팅 인스턴스는 [자체 호스팅 빠른 시작](/self-host-quickstart)의 명령을 사용합니다.
- 3. **런타임** 페이지에서 그 컴퓨터 아래에 도구가 나타나는지 확인합니다. `multica runtime list`로도 확인할 수 있습니다. 나중에 다른 도구를 설치했다면 `multica daemon restart`를 실행하거나 데스크톱 앱을 다시 엽니다.
+ 3. **런타임** 페이지에서 그 컴퓨터 아래에 도구가 나타나는지 확인합니다. `multica runtime list`로도 확인할 수 있습니다. 실행 중인 데몬은 2분마다 새 도구를 확인합니다.
  4. 그 런타임에서 [에이전트를 만들고](/agents-create) 태스크를 할당합니다.
  
 diff --git a/apps/docs/content/docs/providers.mdx b/apps/docs/content/docs/providers.mdx
-index 68969e889..f7c1a8d45 100644
+index cf1e0d4e0..c7f0b4bbc 100644
 --- a/apps/docs/content/docs/providers.mdx
 +++ b/apps/docs/content/docs/providers.mdx
 @@ -77,11 +77,11 @@ Every tool in the table connects the same way: the Multica daemon on a computer
@@ -2005,11 +2011,11 @@ index 68969e889..f7c1a8d45 100644
  
 -   On Windows, use `irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex` for the first line. Self-hosted instances use the commands in the [Self-host quickstart](/self-host-quickstart).
 +   On Windows, use `irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex` for the first line. Self-hosted instances use the commands in the [Self-host quickstart](/self-host-quickstart).
- 3. Check that the tool shows up as a runtime under that computer on the **Runtimes** page, or with `multica runtime list`. After installing another tool, run `multica daemon restart` or reopen Desktop.
+ 3. Check that the tool shows up as a runtime under that computer on the **Runtimes** page, or with `multica runtime list`. The running daemon checks for new tools every two minutes.
  4. [Create an agent](/agents-create) on that runtime and assign it an issue.
  
 diff --git a/apps/docs/content/docs/providers.pt-BR.mdx b/apps/docs/content/docs/providers.pt-BR.mdx
-index ecee4b3d7..165bbc0b9 100644
+index f1753c0dc..a5505bf95 100644
 --- a/apps/docs/content/docs/providers.pt-BR.mdx
 +++ b/apps/docs/content/docs/providers.pt-BR.mdx
 @@ -77,11 +77,11 @@ Todas as ferramentas da tabela se conectam da mesma forma: o daemon do Multica e
@@ -2023,11 +2029,11 @@ index ecee4b3d7..165bbc0b9 100644
  
 -   No Windows, use `irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex` na primeira linha. Instâncias auto-hospedadas usam os comandos em [Guia rápido de auto-hospedagem](/self-host-quickstart).
 +   No Windows, use `irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex` na primeira linha. Instâncias auto-hospedadas usam os comandos em [Guia rápido de auto-hospedagem](/self-host-quickstart).
- 3. Verifique se a ferramenta aparece como um runtime sob aquele computador na página **Runtimes** ou com `multica runtime list`. Após instalar outra ferramenta, execute `multica daemon restart` ou reabra o Desktop.
+ 3. Verifique se a ferramenta aparece como um runtime sob aquele computador na página **Runtimes** ou com `multica runtime list`. Enquanto está em execução, o daemon procura novas ferramentas a cada dois minutos.
  4. [Crie um agente](/agents-create) naquele runtime e atribua uma tarefa a ele.
  
 diff --git a/apps/docs/content/docs/providers.zh-Hant.mdx b/apps/docs/content/docs/providers.zh-Hant.mdx
-index e7b0f055f..49ec220d1 100644
+index b83b29642..2a9fb554e 100644
 --- a/apps/docs/content/docs/providers.zh-Hant.mdx
 +++ b/apps/docs/content/docs/providers.zh-Hant.mdx
 @@ -75,11 +75,11 @@ Amp 還需要在守護行程或 AI 代理環境中設定 `AMP_API_KEY`，僅有
@@ -2041,11 +2047,11 @@ index e7b0f055f..49ec220d1 100644
  
 -   Windows 上第一行換成 `irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex`。自託管例項使用[自託管快速上手](/self-host-quickstart)裡的命令。
 +   Windows 上第一行換成 `irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex`。自託管例項使用[自託管快速上手](/self-host-quickstart)裡的命令。
- 3. 在 **執行時** 頁面這臺電腦下確認工具已經出現，也可以執行 `multica runtime list`。之後再裝新工具，執行 `multica daemon restart` 或重新開啟桌面應用。
+ 3. 在 **執行時** 頁面這臺電腦下確認工具已經出現，也可以執行 `multica runtime list`。守護程序執行期間每兩分鐘檢查一次新工具。
  4. 在這個執行時上[建立 AI 代理](/agents-create)，再給它分配任務。
  
 diff --git a/apps/docs/content/docs/providers.zh.mdx b/apps/docs/content/docs/providers.zh.mdx
-index 5f2df69a6..d6643af6c 100644
+index c9db13e99..81b733df8 100644
 --- a/apps/docs/content/docs/providers.zh.mdx
 +++ b/apps/docs/content/docs/providers.zh.mdx
 @@ -75,11 +75,11 @@ Amp 还需要在守护进程或智能体环境中设置 `AMP_API_KEY`，仅有
@@ -2059,14 +2065,14 @@ index 5f2df69a6..d6643af6c 100644
  
 -   Windows 上第一行换成 `irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex`。自托管实例使用[自托管快速上手](/self-host-quickstart)里的命令。
 +   Windows 上第一行换成 `irm https://raw.githubusercontent.com/paswolf/multica/local/stable/scripts/install.ps1 | iex`。自托管实例使用[自托管快速上手](/self-host-quickstart)里的命令。
- 3. 在 **运行时** 页面这台电脑下确认工具已经出现，也可以运行 `multica runtime list`。之后再装新工具，运行 `multica daemon restart` 或重新打开桌面端。
+ 3. 在 **运行时** 页面这台电脑下确认工具已经出现，也可以运行 `multica runtime list`。守护进程运行期间每两分钟检查一次新工具。
  4. 在这个运行时上[创建智能体](/agents-create)，再给它分配任务。
  
 diff --git a/apps/docs/content/docs/self-host-quickstart.fr.mdx b/apps/docs/content/docs/self-host-quickstart.fr.mdx
-index 77f347a35..4c4fe4a0e 100644
+index c9c02d804..4269ee66a 100644
 --- a/apps/docs/content/docs/self-host-quickstart.fr.mdx
 +++ b/apps/docs/content/docs/self-host-quickstart.fr.mdx
-@@ -266,14 +266,14 @@ Installez d'abord le CLI Multica :
+@@ -283,14 +283,14 @@ Installez d'abord le CLI Multica :
  <Tab value="macOS / Linux">
  
  ```bash
@@ -2084,10 +2090,10 @@ index 77f347a35..4c4fe4a0e 100644
  
  </Tab>
 diff --git a/apps/docs/content/docs/self-host-quickstart.ja.mdx b/apps/docs/content/docs/self-host-quickstart.ja.mdx
-index d0a184ed3..d4fec52ed 100644
+index f5057b4c6..0e96e5c3e 100644
 --- a/apps/docs/content/docs/self-host-quickstart.ja.mdx
 +++ b/apps/docs/content/docs/self-host-quickstart.ja.mdx
-@@ -265,14 +265,14 @@ docker compose -f docker-compose.selfhost.yml logs backend \
+@@ -282,14 +282,14 @@ docker compose -f docker-compose.selfhost.yml logs backend \
  <Tab value="macOS / Linux">
  
  ```bash
@@ -2105,10 +2111,10 @@ index d0a184ed3..d4fec52ed 100644
  
  </Tab>
 diff --git a/apps/docs/content/docs/self-host-quickstart.ko.mdx b/apps/docs/content/docs/self-host-quickstart.ko.mdx
-index e4cae03fc..64cf1475d 100644
+index afac704be..d5b417008 100644
 --- a/apps/docs/content/docs/self-host-quickstart.ko.mdx
 +++ b/apps/docs/content/docs/self-host-quickstart.ko.mdx
-@@ -265,14 +265,14 @@ docker compose -f docker-compose.selfhost.yml logs backend \
+@@ -282,14 +282,14 @@ docker compose -f docker-compose.selfhost.yml logs backend \
  <Tab value="macOS / Linux">
  
  ```bash
@@ -2126,10 +2132,10 @@ index e4cae03fc..64cf1475d 100644
  
  </Tab>
 diff --git a/apps/docs/content/docs/self-host-quickstart.mdx b/apps/docs/content/docs/self-host-quickstart.mdx
-index 9c65209a6..8e6464635 100644
+index 05515360e..a2bb3fb05 100644
 --- a/apps/docs/content/docs/self-host-quickstart.mdx
 +++ b/apps/docs/content/docs/self-host-quickstart.mdx
-@@ -266,14 +266,14 @@ Install the Multica CLI first:
+@@ -283,14 +283,14 @@ Install the Multica CLI first:
  <Tab value="macOS / Linux">
  
  ```bash
@@ -2147,10 +2153,10 @@ index 9c65209a6..8e6464635 100644
  
  </Tab>
 diff --git a/apps/docs/content/docs/self-host-quickstart.pt-BR.mdx b/apps/docs/content/docs/self-host-quickstart.pt-BR.mdx
-index efcab809d..b3a6405bc 100644
+index 98b149a83..765ea467e 100644
 --- a/apps/docs/content/docs/self-host-quickstart.pt-BR.mdx
 +++ b/apps/docs/content/docs/self-host-quickstart.pt-BR.mdx
-@@ -266,14 +266,14 @@ Instale a CLI do Multica primeiro:
+@@ -283,14 +283,14 @@ Instale a CLI do Multica primeiro:
  <Tab value="macOS / Linux">
  
  ```bash
@@ -2168,10 +2174,10 @@ index efcab809d..b3a6405bc 100644
  
  </Tab>
 diff --git a/apps/docs/content/docs/self-host-quickstart.zh-Hant.mdx b/apps/docs/content/docs/self-host-quickstart.zh-Hant.mdx
-index c0c030d8f..82166e6b9 100644
+index 4202504f4..523da66a4 100644
 --- a/apps/docs/content/docs/self-host-quickstart.zh-Hant.mdx
 +++ b/apps/docs/content/docs/self-host-quickstart.zh-Hant.mdx
-@@ -265,14 +265,14 @@ docker compose -f docker-compose.selfhost.yml logs backend \
+@@ -282,14 +282,14 @@ docker compose -f docker-compose.selfhost.yml logs backend \
  <Tab value="macOS / Linux">
  
  ```bash
@@ -2189,10 +2195,10 @@ index c0c030d8f..82166e6b9 100644
  
  </Tab>
 diff --git a/apps/docs/content/docs/self-host-quickstart.zh.mdx b/apps/docs/content/docs/self-host-quickstart.zh.mdx
-index 47b858086..692f82f5f 100644
+index 2773226ab..b29e70e7e 100644
 --- a/apps/docs/content/docs/self-host-quickstart.zh.mdx
 +++ b/apps/docs/content/docs/self-host-quickstart.zh.mdx
-@@ -265,14 +265,14 @@ docker compose -f docker-compose.selfhost.yml logs backend \
+@@ -282,14 +282,14 @@ docker compose -f docker-compose.selfhost.yml logs backend \
  <Tab value="macOS / Linux">
  
  ```bash
@@ -4523,10 +4529,10 @@ index f968796eb..48a1f4cd9 100644
  	orig := updateDownloadTimeout
  	updateDownloadTimeout = 0
 diff --git a/server/cmd/server/router.go b/server/cmd/server/router.go
-index 4738ffb93..cc75dd408 100644
+index f79cb3287..107a82ba9 100644
 --- a/server/cmd/server/router.go
 +++ b/server/cmd/server/router.go
-@@ -2010,7 +2010,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
+@@ -2016,7 +2016,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
  	// /v1 prevents the Public API from accepting session cookies.
  	r.Group(func(r chi.Router) {
  		r.Use(apiRateLimiter.AuthFailures)
@@ -4535,7 +4541,7 @@ index 4738ffb93..cc75dd408 100644
  		r.Use(apiRateLimiter.Middleware)
  		r.Route(pluginBridgePrefix, func(r chi.Router) {
  			registerPluginActionRoutes(r, h)
-@@ -2022,7 +2022,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
+@@ -2028,7 +2028,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
  
  	r.Group(func(r chi.Router) {
  		r.Use(apiRateLimiter.AuthFailures)
@@ -5394,10 +5400,10 @@ index ad7f54f63..5cbfd1c43 100644
  
  	d.tryAutoUpdate(context.Background())
 diff --git a/server/internal/daemon/daemon.go b/server/internal/daemon/daemon.go
-index a89b2bc7d..524e375d8 100644
+index c86784596..8dd8730aa 100644
 --- a/server/internal/daemon/daemon.go
 +++ b/server/internal/daemon/daemon.go
-@@ -941,9 +941,8 @@ type Daemon struct {
+@@ -964,9 +964,8 @@ type Daemon struct {
  	// lease. New sets the production default; zero-valued test daemons fall
  	// back to the same default in startTaskPrepareLeaseExtender.
  	prepareLeaseRefresh time.Duration
@@ -5409,7 +5415,7 @@ index a89b2bc7d..524e375d8 100644
  	runUpdateFn func(targetVersion string) (string, error)
  }
  
-@@ -5874,21 +5873,9 @@ func (d *Daemon) tryBeginServerUpdate(ctx context.Context) serverUpdateAcquireRe
+@@ -5985,21 +5984,9 @@ func (d *Daemon) tryBeginServerUpdate(ctx context.Context) serverUpdateAcquireRe
  	}
  }
  
@@ -5434,10 +5440,10 @@ index a89b2bc7d..524e375d8 100644
  	out, err := cli.UpdateViaDownload(targetVersion)
  	if err != nil {
 diff --git a/server/internal/daemon/health.go b/server/internal/daemon/health.go
-index bcf593333..1f5deeaca 100644
+index ea5fcf101..794a7814b 100644
 --- a/server/internal/daemon/health.go
 +++ b/server/internal/daemon/health.go
-@@ -450,8 +450,7 @@ func (d *Daemon) repoCheckoutAuthErrorMessage(result repoCheckoutAuthResult) str
+@@ -505,8 +505,7 @@ func (d *Daemon) repoCheckoutAuthErrorMessage(result repoCheckoutAuthResult) str
  	}
  	b.WriteString(" and will fail every time, not intermittently. List every copy on PATH with `")
  	b.WriteString(repoCheckoutListBinariesCommand())
@@ -5506,7 +5512,7 @@ index c23d8c229..c064b1139 100644
  }
  
 diff --git a/server/internal/handler/handler.go b/server/internal/handler/handler.go
-index 1a33a5aad..f70633e2e 100644
+index 0feb0ca85..ab8d1b591 100644
 --- a/server/internal/handler/handler.go
 +++ b/server/internal/handler/handler.go
 @@ -117,8 +117,8 @@ type Config struct {

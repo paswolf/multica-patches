@@ -1,4 +1,4 @@
-From 51da21a8fae689772957e4fd2cee73507cafaccc Mon Sep 17 00:00:00 2001
+From 6bbdca552d7907cbd116896473d088ea39a9a8bd Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 19 Dec 2026 21:32:22 +0100
 Subject: [PATCH 20/23] docs(security): review the v0.17.0 upgrade delta

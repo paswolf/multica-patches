@@ -1,4 +1,4 @@
-From 3296de0ab67873cedd5aa77ac77e46c676dd82a9 Mon Sep 17 00:00:00 2001
+From dbd0573b4972424daf43e708841cbba63d60dd87 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 23:15:15 +0100
 Subject: [PATCH 14/23] docs: add production deployment designs for EKS and ECS

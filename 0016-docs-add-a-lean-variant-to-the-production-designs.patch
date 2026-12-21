@@ -1,4 +1,4 @@
-From 5045c42b1029ac924e3e97f462f31b80d9f08389 Mon Sep 17 00:00:00 2001
+From 0db67a34c34aa236f8d69d7faf560ff29f403c28 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sun, 13 Dec 2026 14:53:59 +0100
 Subject: [PATCH 16/23] docs: add a lean variant to the production designs

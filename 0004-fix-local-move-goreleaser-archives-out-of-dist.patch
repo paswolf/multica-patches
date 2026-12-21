@@ -1,4 +1,4 @@
-From 739ccc6a6a50759bb2a531aff76f2bc3d2065f4b Mon Sep 17 00:00:00 2001
+From b1af3ce60abe4b5a34d35134370bc6c27820b2c4 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 15:46:41 +0100
 Subject: [PATCH 04/23] fix(local): move goreleaser archives out of dist

@@ -1,4 +1,4 @@
-From 94d4ba62fbeb3792874e140b34d2fc69e2cc852a Mon Sep 17 00:00:00 2001
+From fe369d0140ec77658d0df5de5788e40c81dd1680 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 14:00:02 +0100
 Subject: [PATCH 11/23] chore: link GHCR packages to the fork repository

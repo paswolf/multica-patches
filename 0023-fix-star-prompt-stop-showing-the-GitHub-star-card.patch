@@ -1,4 +1,4 @@
-From 558a6ee105586e59ed43c44b456350eb19ab5e6c Mon Sep 17 00:00:00 2001
+From 5cbeba14c57f06fc7bc80dca33c6ab9b80d8f651 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sun, 20 Dec 2026 12:26:16 +0100
 Subject: [PATCH 23/23] fix(star-prompt): stop showing the GitHub star card

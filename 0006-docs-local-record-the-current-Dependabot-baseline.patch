@@ -1,4 +1,4 @@
-From a71a1ec5f297b9937059f6238cc8d3b9f1dc25b9 Mon Sep 17 00:00:00 2001
+From 69f1dde11f2e65cec70cac002d6e47824dc665fe Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 15:48:30 +0100
 Subject: [PATCH 06/23] docs(local): record the current Dependabot baseline
