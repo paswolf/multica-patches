@@ -1,7 +1,7 @@
-From 66a79b24cbfc3cc617cc737d947b3c03d4e1df20 Mon Sep 17 00:00:00 2001
+From 0148caadfcb511eeced6f054f7eefb5abb6485b4 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 19 Dec 2026 21:09:34 +0100
-Subject: [PATCH 19/23] fix(deps): bump vite to 8.1.7 for the critical advisory
+Subject: [PATCH 19/24] fix(deps): bump vite to 8.1.7 for the critical advisory
 
 - Closes GHSA-p4f5-76q4-ffq7 (network-exposed dev server RCE),
   which affects >=8.0.0 <8.1.7.
@@ -11,10 +11,10 @@ Subject: [PATCH 19/23] fix(deps): bump vite to 8.1.7 for the critical advisory
  2 files changed, 88 insertions(+), 88 deletions(-)
 
 diff --git a/package.json b/package.json
-index 4ff26333a..205237255 100644
+index a93359563..95887ff93 100644
 --- a/package.json
 +++ b/package.json
-@@ -85,7 +85,7 @@
+@@ -86,7 +86,7 @@
        "tmp": "0.2.7",
        "undici": "7.30.1",
        "uuid": "11.1.1",
@@ -24,7 +24,7 @@ index 4ff26333a..205237255 100644
        "zod": "4.6.7",
        "shell-quote": "1.11.0",
 diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
-index b61cece9e..a5270d7fc 100644
+index f2d7e9967..7def02f90 100644
 --- a/pnpm-lock.yaml
 +++ b/pnpm-lock.yaml
 @@ -247,7 +247,7 @@ overrides:
@@ -213,7 +213,7 @@ index b61cece9e..a5270d7fc 100644
  
    packages/views:
      dependencies:
-@@ -1543,7 +1543,7 @@ importers:
+@@ -1546,7 +1546,7 @@ importers:
          version: typescript@7.0.2
        '@vitejs/plugin-react':
          specifier: 'catalog:'
@@ -222,7 +222,7 @@ index b61cece9e..a5270d7fc 100644
        eslint:
          specifier: 'catalog:'
          version: 9.39.4(jiti@2.7.0)
-@@ -1558,7 +1558,7 @@ importers:
+@@ -1561,7 +1561,7 @@ importers:
          version: '@typescript/typescript6@6.0.2'
        vitest:
          specifier: 'catalog:'
@@ -231,7 +231,7 @@ index b61cece9e..a5270d7fc 100644
  
    packages/vitest-setup: {}
  
-@@ -3063,7 +3063,7 @@ packages:
+@@ -3066,7 +3066,7 @@ packages:
      resolution: {integrity: sha512-qvsTEwEFefhdirGOPnu9Wp6ChfIwy2dBCRuETU3uE+4cC+PFoxMSiiEhxk4lOluA34eARHA0OxqsEUYDqRMgeQ==}
      peerDependencies:
        typescript: '>= 4.3.x'
@@ -240,7 +240,7 @@ index b61cece9e..a5270d7fc 100644
      peerDependenciesMeta:
        typescript:
          optional: true
-@@ -5026,7 +5026,7 @@ packages:
+@@ -5029,7 +5029,7 @@ packages:
      resolution: {integrity: sha512-6DI3XP4He/nMMK4vGLl9tkneygr5bJvYx5EwNZMzw15tCosvGuWRREBvWqTHjZdoRa8HJpqosoFm60splBoAew==}
      peerDependencies:
        storybook: ^10.6.7
@@ -249,7 +249,7 @@ index b61cece9e..a5270d7fc 100644
  
    '@storybook/global@5.0.0':
      resolution: {integrity: sha512-FcOqPAXACP0I3oJ/ws6/rrPT9WGhu915Cg8D02a9YxLo0DE9zI+a9A5gRGvmQ09fiWPukqI8ZAEoQEdWUKMQdQ==}
-@@ -5057,7 +5057,7 @@ packages:
+@@ -5060,7 +5060,7 @@ packages:
        react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
        storybook: ^10.6.7
        typescript: '>= 4.9.x'
@@ -258,7 +258,7 @@ index b61cece9e..a5270d7fc 100644
      peerDependenciesMeta:
        typescript:
          optional: true
-@@ -5185,7 +5185,7 @@ packages:
+@@ -5188,7 +5188,7 @@ packages:
    '@tailwindcss/vite@4.2.2':
      resolution: {integrity: sha512-mEiF5HO1QqCLXoNEfXVA1Tzo+cYsrqV7w9Juj2wdUFyW07JRenqMG225MvPwr3ZD9N1bFQj46X7r33iHxLUW0w==}
      peerDependencies:
@@ -267,7 +267,7 @@ index b61cece9e..a5270d7fc 100644
  
    '@tanstack/query-core@5.96.2':
      resolution: {integrity: sha512-hzI6cTVh4KNRk8UtoIBS7Lv9g6BnJPXvBKsvYH1aGWvv0347jT3BnSvztOE+kD76XGvZnRC/t6qdW1CaIfwCeA==}
-@@ -6127,7 +6127,7 @@ packages:
+@@ -6130,7 +6130,7 @@ packages:
      resolution: {integrity: sha512-YmKkfhOAi3wsB1PhJq5Scj3GXMn3WvtQ/JC0xoopuHoXSdmtdStOpFrYaT1kie2YgFBcIe64ROzMYRjCrYOdYw==}
      engines: {node: ^20.19.0 || >=22.12.0}
      peerDependencies:
@@ -276,7 +276,7 @@ index b61cece9e..a5270d7fc 100644
  
    '@vitejs/plugin-react@6.0.1':
      resolution: {integrity: sha512-l9X/E3cDb+xY3SWzlG1MOGt2usfEHGMNIaegaUGFsLkb3RCn/k8/TOXBcab+OndDI4TBtktT8/9BwwW8Vi9KUQ==}
-@@ -6135,7 +6135,7 @@ packages:
+@@ -6138,7 +6138,7 @@ packages:
      peerDependencies:
        '@rolldown/plugin-babel': ^0.1.7 || ^0.2.0
        babel-plugin-react-compiler: ^1.0.0
@@ -285,7 +285,7 @@ index b61cece9e..a5270d7fc 100644
      peerDependenciesMeta:
        '@rolldown/plugin-babel':
          optional: true
-@@ -6152,7 +6152,7 @@ packages:
+@@ -6155,7 +6155,7 @@ packages:
      resolution: {integrity: sha512-evxREh+Hork43+Y4IOhTo+h5lGmVRyjqI739Rz4RlUPqwrkFFDF6EMvOOYjTx4E8Tl6gyCLRL8Mu7Ry12a13Tw==}
      peerDependencies:
        msw: ^2.4.9
@@ -294,7 +294,7 @@ index b61cece9e..a5270d7fc 100644
      peerDependenciesMeta:
        msw:
          optional: true
-@@ -7423,7 +7423,7 @@ packages:
+@@ -7426,7 +7426,7 @@ packages:
      hasBin: true
      peerDependencies:
        '@swc/core': ^1.0.0
@@ -303,7 +303,7 @@ index b61cece9e..a5270d7fc 100644
      peerDependenciesMeta:
        '@swc/core':
          optional: true
-@@ -8328,7 +8328,7 @@ packages:
+@@ -8331,7 +8331,7 @@ packages:
        react: ^19.2.0
        rolldown: '*'
        satteri: ^0.10.5
@@ -312,7 +312,7 @@ index b61cece9e..a5270d7fc 100644
      peerDependenciesMeta:
        '@fumadocs/satteri':
          optional: true
-@@ -12121,8 +12121,8 @@ packages:
+@@ -12124,8 +12124,8 @@ packages:
    victory-vendor@37.3.6:
      resolution: {integrity: sha512-SbPDPdDBYp+5MJHhBCAyI7wKM3d5ivekigc2Dk2s7pgbZ9wIgIBYGVw4zGHBml/qTFbexrofXW6Gu4noGxrOwQ==}
  
@@ -323,7 +323,7 @@ index b61cece9e..a5270d7fc 100644
      engines: {node: ^20.19.0 || >=22.12.0}
      hasBin: true
      peerDependencies:
-@@ -12178,7 +12178,7 @@ packages:
+@@ -12181,7 +12181,7 @@ packages:
        '@vitest/ui': 4.1.0
        happy-dom: '*'
        jsdom: '*'
@@ -332,7 +332,7 @@ index b61cece9e..a5270d7fc 100644
      peerDependenciesMeta:
        '@edge-runtime/vm':
          optional: true
-@@ -14165,11 +14165,11 @@ snapshots:
+@@ -14168,11 +14168,11 @@ snapshots:
        '@types/yargs': 17.0.35
        chalk: 4.1.2
  
@@ -346,7 +346,7 @@ index b61cece9e..a5270d7fc 100644
      optionalDependencies:
        typescript: '@typescript/typescript6@6.0.2'
  
-@@ -15951,11 +15951,11 @@ snapshots:
+@@ -15954,11 +15954,11 @@ snapshots:
  
    '@standard-schema/utils@0.3.0': {}
  
@@ -360,7 +360,7 @@ index b61cece9e..a5270d7fc 100644
  
    '@storybook/global@5.0.0': {}
  
-@@ -15972,11 +15972,11 @@ snapshots:
+@@ -15975,11 +15975,11 @@ snapshots:
        '@types/react': 19.2.14
        '@types/react-dom': 19.2.3(@types/react@19.2.14)
  
@@ -375,7 +375,7 @@ index b61cece9e..a5270d7fc 100644
        '@storybook/react': 10.6.7(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(@typescript/typescript6@6.0.2)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(storybook@10.6.7(@types/react@19.2.14)(react@19.2.3))
        empathic: 2.1.0
        magic-string: 1.4.3
-@@ -15986,7 +15986,7 @@ snapshots:
+@@ -15989,7 +15989,7 @@ snapshots:
        resolve: 1.22.12
        storybook: 10.6.7(@types/react@19.2.14)(react@19.2.3)
        tsconfig-paths: 4.2.0
@@ -384,7 +384,7 @@ index b61cece9e..a5270d7fc 100644
      optionalDependencies:
        typescript: '@typescript/typescript6@6.0.2'
      transitivePeerDependencies:
-@@ -16090,12 +16090,12 @@ snapshots:
+@@ -16093,12 +16093,12 @@ snapshots:
        postcss: 8.5.26
        tailwindcss: 4.2.2
  
@@ -399,7 +399,7 @@ index b61cece9e..a5270d7fc 100644
  
    '@tanstack/query-core@5.96.2': {}
  
-@@ -17082,7 +17082,7 @@ snapshots:
+@@ -17085,7 +17085,7 @@ snapshots:
        d3-selection: 3.0.0
        d3-transition: 3.0.1(d3-selection@3.0.0)
  
@@ -408,7 +408,7 @@ index b61cece9e..a5270d7fc 100644
      dependencies:
        '@babel/core': 7.29.0
        '@babel/plugin-transform-react-jsx-self': 7.27.1(@babel/core@7.29.0)
-@@ -17090,28 +17090,28 @@ snapshots:
+@@ -17093,28 +17093,28 @@ snapshots:
        '@rolldown/pluginutils': 1.0.0-rc.3
        '@types/babel__core': 7.20.5
        react-refresh: 0.18.0
@@ -444,7 +444,7 @@ index b61cece9e..a5270d7fc 100644
      optionalDependencies:
        babel-plugin-react-compiler: 1.0.0
  
-@@ -17132,50 +17132,50 @@ snapshots:
+@@ -17135,50 +17135,50 @@ snapshots:
        chai: 6.2.2
        tinyrainbow: 3.1.0
  
@@ -505,7 +505,7 @@ index b61cece9e..a5270d7fc 100644
  
    '@vitest/pretty-format@3.2.4':
      dependencies:
-@@ -18567,7 +18567,7 @@ snapshots:
+@@ -18570,7 +18570,7 @@ snapshots:
      transitivePeerDependencies:
        - supports-color
  
@@ -514,7 +514,7 @@ index b61cece9e..a5270d7fc 100644
      dependencies:
        '@babel/core': 7.29.0
        '@babel/plugin-transform-arrow-functions': 7.27.1(@babel/core@7.29.0)
-@@ -18575,7 +18575,7 @@ snapshots:
+@@ -18578,7 +18578,7 @@ snapshots:
        esbuild: 0.25.12
        magic-string: 0.30.21
        picocolors: 1.1.1
@@ -523,7 +523,7 @@ index b61cece9e..a5270d7fc 100644
      transitivePeerDependencies:
        - supports-color
  
-@@ -19820,7 +19820,7 @@ snapshots:
+@@ -19823,7 +19823,7 @@ snapshots:
      transitivePeerDependencies:
        - supports-color
  
@@ -532,7 +532,7 @@ index b61cece9e..a5270d7fc 100644
      dependencies:
        '@mdx-js/mdx': 3.1.1
        '@standard-schema/spec': 1.1.0
-@@ -19848,7 +19848,7 @@ snapshots:
+@@ -19851,7 +19851,7 @@ snapshots:
        next: 16.4.5(@opentelemetry/api@1.9.1)(@playwright/test@1.58.2)(@types/node@25.5.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
        react: 19.2.3
        rolldown: 1.1.8
@@ -541,7 +541,7 @@ index b61cece9e..a5270d7fc 100644
      transitivePeerDependencies:
        - supports-color
  
-@@ -24769,7 +24769,7 @@ snapshots:
+@@ -24772,7 +24772,7 @@ snapshots:
        d3-time: 3.1.0
        d3-timer: 3.0.1
  
@@ -550,7 +550,7 @@ index b61cece9e..a5270d7fc 100644
      dependencies:
        lightningcss: 1.32.0
        picomatch: 4.0.7
-@@ -24785,7 +24785,7 @@ snapshots:
+@@ -24788,7 +24788,7 @@ snapshots:
        tsx: 4.23.15
        yaml: 2.9.1
  
@@ -559,7 +559,7 @@ index b61cece9e..a5270d7fc 100644
      dependencies:
        lightningcss: 1.32.0
        picomatch: 4.0.7
-@@ -24801,7 +24801,7 @@ snapshots:
+@@ -24804,7 +24804,7 @@ snapshots:
        tsx: 4.23.15
        yaml: 2.9.1
  
@@ -568,7 +568,7 @@ index b61cece9e..a5270d7fc 100644
      dependencies:
        lightningcss: 1.32.0
        picomatch: 4.0.7
-@@ -24817,7 +24817,7 @@ snapshots:
+@@ -24820,7 +24820,7 @@ snapshots:
        tsx: 4.23.15
        yaml: 2.9.0
  
@@ -577,7 +577,7 @@ index b61cece9e..a5270d7fc 100644
      dependencies:
        lightningcss: 1.32.0
        picomatch: 4.0.7
-@@ -24833,10 +24833,10 @@ snapshots:
+@@ -24836,10 +24836,10 @@ snapshots:
        tsx: 4.23.15
        yaml: 2.9.1
  
@@ -590,7 +590,7 @@ index b61cece9e..a5270d7fc 100644
        '@vitest/pretty-format': 4.1.0
        '@vitest/runner': 4.1.0
        '@vitest/snapshot': 4.1.0
-@@ -24853,7 +24853,7 @@ snapshots:
+@@ -24856,7 +24856,7 @@ snapshots:
        tinyexec: 1.0.4
        tinyglobby: 0.2.15
        tinyrainbow: 3.1.0
@@ -599,7 +599,7 @@ index b61cece9e..a5270d7fc 100644
        why-is-node-running: 2.3.0
      optionalDependencies:
        '@opentelemetry/api': 1.9.1
-@@ -24863,10 +24863,10 @@ snapshots:
+@@ -24866,10 +24866,10 @@ snapshots:
      transitivePeerDependencies:
        - msw
  
@@ -612,7 +612,7 @@ index b61cece9e..a5270d7fc 100644
        '@vitest/pretty-format': 4.1.0
        '@vitest/runner': 4.1.0
        '@vitest/snapshot': 4.1.0
-@@ -24883,7 +24883,7 @@ snapshots:
+@@ -24886,7 +24886,7 @@ snapshots:
        tinyexec: 1.0.4
        tinyglobby: 0.2.15
        tinyrainbow: 3.1.0
@@ -621,7 +621,7 @@ index b61cece9e..a5270d7fc 100644
        why-is-node-running: 2.3.0
      optionalDependencies:
        '@opentelemetry/api': 1.9.1
-@@ -24893,10 +24893,10 @@ snapshots:
+@@ -24896,10 +24896,10 @@ snapshots:
      transitivePeerDependencies:
        - msw
  
@@ -634,7 +634,7 @@ index b61cece9e..a5270d7fc 100644
        '@vitest/pretty-format': 4.1.0
        '@vitest/runner': 4.1.0
        '@vitest/snapshot': 4.1.0
-@@ -24913,7 +24913,7 @@ snapshots:
+@@ -24916,7 +24916,7 @@ snapshots:
        tinyexec: 1.0.4
        tinyglobby: 0.2.15
        tinyrainbow: 3.1.0
@@ -643,7 +643,7 @@ index b61cece9e..a5270d7fc 100644
        why-is-node-running: 2.3.0
      optionalDependencies:
        '@opentelemetry/api': 1.9.1
-@@ -24923,10 +24923,10 @@ snapshots:
+@@ -24926,10 +24926,10 @@ snapshots:
      transitivePeerDependencies:
        - msw
  
@@ -656,7 +656,7 @@ index b61cece9e..a5270d7fc 100644
        '@vitest/pretty-format': 4.1.0
        '@vitest/runner': 4.1.0
        '@vitest/snapshot': 4.1.0
-@@ -24943,7 +24943,7 @@ snapshots:
+@@ -24946,7 +24946,7 @@ snapshots:
        tinyexec: 1.0.4
        tinyglobby: 0.2.15
        tinyrainbow: 3.1.0
@@ -665,7 +665,7 @@ index b61cece9e..a5270d7fc 100644
        why-is-node-running: 2.3.0
      optionalDependencies:
        '@opentelemetry/api': 1.9.1
-@@ -24953,10 +24953,10 @@ snapshots:
+@@ -24956,10 +24956,10 @@ snapshots:
      transitivePeerDependencies:
        - msw
  
@@ -678,7 +678,7 @@ index b61cece9e..a5270d7fc 100644
        '@vitest/pretty-format': 4.1.0
        '@vitest/runner': 4.1.0
        '@vitest/snapshot': 4.1.0
-@@ -24973,7 +24973,7 @@ snapshots:
+@@ -24976,7 +24976,7 @@ snapshots:
        tinyexec: 1.0.4
        tinyglobby: 0.2.15
        tinyrainbow: 3.1.0
@@ -688,5 +688,5 @@ index b61cece9e..a5270d7fc 100644
      optionalDependencies:
        '@opentelemetry/api': 1.9.1
 -- 
-2.56.1
+2.98.0
 

@@ -1,7 +1,7 @@
-From a0f86ba959b6b4a311ea28fbb24716d091548c10 Mon Sep 17 00:00:00 2001
+From 1ff13439bbde57380a710f1c2ab7262efd2e2a1d Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sun, 20 Dec 2026 11:09:32 +0100
-Subject: [PATCH 21/23] Moved all the docs to the wiki and restored as much of
+Subject: [PATCH 21/24] Moved all the docs to the wiki and restored as much of
  the upstream code as possible to prevent merge conflicts
 
 ---
@@ -158,7 +158,7 @@ index 000000000..0a79e078a
 +# ANALYTICS_DISABLED=true or 1 overrides the key. DO_NOT_TRACK does not.
 +# Self-host Compose does not forward the key automatically.
 diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
-index e7467531d..ea0eddc7b 100644
+index dc7e8a141..b0e656631 100644
 --- a/.github/workflows/ci.yml
 +++ b/.github/workflows/ci.yml
 @@ -1,6 +1,13 @@
@@ -490,7 +490,7 @@ index 58c19267a..000000000
 -- Fork tags use `-paswolf.<n>` so they never collide with upstream tags, and
 -  CLI self-update intentionally ignores them.
 diff --git a/CLI_AND_DAEMON.md b/CLI_AND_DAEMON.md
-index cc6e29412..a36a76d31 100644
+index 36ce703cd..efdf81876 100644
 --- a/CLI_AND_DAEMON.md
 +++ b/CLI_AND_DAEMON.md
 @@ -4,16 +4,22 @@ The `multica` CLI connects your local machine to Multica. It handles authenticat
@@ -555,7 +555,7 @@ index cc6e29412..a36a76d31 100644
  running task to finish, then restarts into the new binary. A running task is
  never interrupted; if the daemon is busy the restart is deferred to the next
  check, and `multica daemon status` shows why it's still on the old version.
-@@ -209,8 +212,8 @@ multica daemon autostart disable        # remove the registration
+@@ -213,8 +216,8 @@ multica daemon autostart disable        # remove the registration
  ```
  
  Refresh: while an entry exists and carries Multica's ownership marker,
@@ -885,7 +885,7 @@ index 9da50a7d3..000000000
 -
 -Rebase and reset rewrite history; `just push` uses `--force-with-lease`.
 diff --git a/SELF_HOSTING.md b/SELF_HOSTING.md
-index b32e46474..5e50e61fa 100644
+index cc35347de..bef1c119e 100644
 --- a/SELF_HOSTING.md
 +++ b/SELF_HOSTING.md
 @@ -19,10 +19,16 @@ The self-hosted API server sends one first-party, deployment-level anonymous sna
@@ -961,7 +961,7 @@ index b32e46474..5e50e61fa 100644
  ```
  
  You also need at least one AI agent CLI installed:
-@@ -483,7 +483,7 @@ External cron / systemd timer / Kubernetes `CronJob` setups that call `SELECT ro
+@@ -492,7 +492,7 @@ External cron / systemd timer / Kubernetes `CronJob` setups that call `SELECT ro
  If you installed via the install script:
  
  ```bash
@@ -971,7 +971,7 @@ index b32e46474..5e50e61fa 100644
  
  If you cloned the repo manually:
 diff --git a/SELF_HOSTING_ADVANCED.md b/SELF_HOSTING_ADVANCED.md
-index bd5b5009f..831800e5a 100644
+index 77c1fc7ee..8fdcb88a2 100644
 --- a/SELF_HOSTING_ADVANCED.md
 +++ b/SELF_HOSTING_ADVANCED.md
 @@ -199,7 +199,7 @@ existed are fixed without a backfill.
@@ -1299,7 +1299,7 @@ index db23a68cc..b2747f95e 100644
    }
  }
 diff --git a/apps/docs/content/docs/cli.fr.mdx b/apps/docs/content/docs/cli.fr.mdx
-index 18e4b65fe..733a0b751 100644
+index a7cffae99..60311d69e 100644
 --- a/apps/docs/content/docs/cli.fr.mdx
 +++ b/apps/docs/content/docs/cli.fr.mdx
 @@ -14,13 +14,7 @@ Le CLI Multica sert à la fois à connecter des runtimes locaux et à gérer, de
@@ -1334,7 +1334,7 @@ index 18e4b65fe..733a0b751 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.ja.mdx b/apps/docs/content/docs/cli.ja.mdx
-index 7ea11f089..7cbc41c8a 100644
+index 589efe047..591f6c7f7 100644
 --- a/apps/docs/content/docs/cli.ja.mdx
 +++ b/apps/docs/content/docs/cli.ja.mdx
 @@ -14,13 +14,7 @@ Multica CLI は、ローカルのランタイムを接続する役割と、タ
@@ -1369,7 +1369,7 @@ index 7ea11f089..7cbc41c8a 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.ko.mdx b/apps/docs/content/docs/cli.ko.mdx
-index 2708f3de6..d0fa5bd48 100644
+index 592d26ce1..6734eed8f 100644
 --- a/apps/docs/content/docs/cli.ko.mdx
 +++ b/apps/docs/content/docs/cli.ko.mdx
 @@ -14,13 +14,7 @@ Multica CLI는 로컬 런타임을 연결할 뿐 아니라 터미널에서 워
@@ -1404,7 +1404,7 @@ index 2708f3de6..d0fa5bd48 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.mdx b/apps/docs/content/docs/cli.mdx
-index 8af03a32e..604398cfa 100644
+index 29efbcef4..8e3f4781b 100644
 --- a/apps/docs/content/docs/cli.mdx
 +++ b/apps/docs/content/docs/cli.mdx
 @@ -14,13 +14,7 @@ The Multica CLI both connects local runtimes and manages workspaces, issues, age
@@ -1439,7 +1439,7 @@ index 8af03a32e..604398cfa 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.pt-BR.mdx b/apps/docs/content/docs/cli.pt-BR.mdx
-index 15131e48b..41949f6fb 100644
+index 4584425c5..8062da8e2 100644
 --- a/apps/docs/content/docs/cli.pt-BR.mdx
 +++ b/apps/docs/content/docs/cli.pt-BR.mdx
 @@ -14,13 +14,7 @@ A CLI do Multica conecta runtimes locais e gerencia espaços de trabalho, tarefa
@@ -1474,7 +1474,7 @@ index 15131e48b..41949f6fb 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.zh-Hant.mdx b/apps/docs/content/docs/cli.zh-Hant.mdx
-index 6b5c597f7..f58cad27a 100644
+index 5c320105e..0d47c3a64 100644
 --- a/apps/docs/content/docs/cli.zh-Hant.mdx
 +++ b/apps/docs/content/docs/cli.zh-Hant.mdx
 @@ -14,13 +14,7 @@ Multica CLI 既負責連線本機執行時，也可以在終端中管理工作
@@ -1509,7 +1509,7 @@ index 6b5c597f7..f58cad27a 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.zh.mdx b/apps/docs/content/docs/cli.zh.mdx
-index 5192efce2..3223d012a 100644
+index d9e0b7c9e..e3a3e3803 100644
 --- a/apps/docs/content/docs/cli.zh.mdx
 +++ b/apps/docs/content/docs/cli.zh.mdx
 @@ -14,13 +14,7 @@ Multica CLI 既负责连接本机运行时，也可以在终端中管理工作
@@ -1698,7 +1698,7 @@ index 4ea3e3e31..25c812836 100644
  ```
  
 diff --git a/apps/docs/content/docs/desktop-app.fr.mdx b/apps/docs/content/docs/desktop-app.fr.mdx
-index 9fe00ae12..c0e696027 100644
+index 6f5543e55..726b639f4 100644
 --- a/apps/docs/content/docs/desktop-app.fr.mdx
 +++ b/apps/docs/content/docs/desktop-app.fr.mdx
 @@ -213,7 +213,7 @@ Vous pouvez le vérifier vous-même : chaque release GitHub publie un fichier `c
@@ -1711,7 +1711,7 @@ index 9fe00ae12..c0e696027 100644
  Corrigez-le en trois étapes :
  
 diff --git a/apps/docs/content/docs/desktop-app.ja.mdx b/apps/docs/content/docs/desktop-app.ja.mdx
-index 10b3e8b01..0118fd1f7 100644
+index 5b67afded..ce16b02ca 100644
 --- a/apps/docs/content/docs/desktop-app.ja.mdx
 +++ b/apps/docs/content/docs/desktop-app.ja.mdx
 @@ -213,7 +213,7 @@ C:\Users\<ユーザー名>\AppData\Local\Programs\@multicadesktop\resources\app.
@@ -1724,7 +1724,7 @@ index 10b3e8b01..0118fd1f7 100644
  次の 3 つの手順で対処します。
  
 diff --git a/apps/docs/content/docs/desktop-app.ko.mdx b/apps/docs/content/docs/desktop-app.ko.mdx
-index f9c481ade..ccd1479e4 100644
+index bdc5631cf..fefc44713 100644
 --- a/apps/docs/content/docs/desktop-app.ko.mdx
 +++ b/apps/docs/content/docs/desktop-app.ko.mdx
 @@ -213,7 +213,7 @@ C:\Users\<사용자>\AppData\Local\Programs\@multicadesktop\resources\app.asar.u
@@ -1737,7 +1737,7 @@ index f9c481ade..ccd1479e4 100644
  다음 세 단계로 해결합니다.
  
 diff --git a/apps/docs/content/docs/desktop-app.mdx b/apps/docs/content/docs/desktop-app.mdx
-index 661cc00d7..c3525deee 100644
+index f21386a80..bc40b76f9 100644
 --- a/apps/docs/content/docs/desktop-app.mdx
 +++ b/apps/docs/content/docs/desktop-app.mdx
 @@ -213,7 +213,7 @@ You can verify it yourself: each GitHub release publishes a `checksums.txt` cove
@@ -1750,7 +1750,7 @@ index 661cc00d7..c3525deee 100644
  Fix it in three steps:
  
 diff --git a/apps/docs/content/docs/desktop-app.pt-BR.mdx b/apps/docs/content/docs/desktop-app.pt-BR.mdx
-index 12f180fb6..063505b11 100644
+index f0012a8e7..fdcc5defa 100644
 --- a/apps/docs/content/docs/desktop-app.pt-BR.mdx
 +++ b/apps/docs/content/docs/desktop-app.pt-BR.mdx
 @@ -213,7 +213,7 @@ Você pode verificar por conta própria: cada release no GitHub publica um arqui
@@ -1763,7 +1763,7 @@ index 12f180fb6..063505b11 100644
  Corrija em três etapas:
  
 diff --git a/apps/docs/content/docs/desktop-app.zh-Hant.mdx b/apps/docs/content/docs/desktop-app.zh-Hant.mdx
-index 9604e94af..73bfd0458 100644
+index 740d7338d..18db9dc39 100644
 --- a/apps/docs/content/docs/desktop-app.zh-Hant.mdx
 +++ b/apps/docs/content/docs/desktop-app.zh-Hant.mdx
 @@ -213,7 +213,7 @@ C:\Users\<你>\AppData\Local\Programs\@multicadesktop\resources\app.asar.unpacke
@@ -1776,7 +1776,7 @@ index 9604e94af..73bfd0458 100644
  按下面三步處理：
  
 diff --git a/apps/docs/content/docs/desktop-app.zh.mdx b/apps/docs/content/docs/desktop-app.zh.mdx
-index 07e792314..1e297a8c2 100644
+index a133b0ed9..33d9d662d 100644
 --- a/apps/docs/content/docs/desktop-app.zh.mdx
 +++ b/apps/docs/content/docs/desktop-app.zh.mdx
 @@ -213,7 +213,7 @@ C:\Users\<你>\AppData\Local\Programs\@multicadesktop\resources\app.asar.unpacke
@@ -1789,10 +1789,10 @@ index 07e792314..1e297a8c2 100644
  按下面三步处理：
  
 diff --git a/apps/docs/content/docs/environment-variables.fr.mdx b/apps/docs/content/docs/environment-variables.fr.mdx
-index 5486a7c36..41a9458a3 100644
+index 1de4bfcfa..19b929f02 100644
 --- a/apps/docs/content/docs/environment-variables.fr.mdx
 +++ b/apps/docs/content/docs/environment-variables.fr.mdx
-@@ -197,7 +197,7 @@ Utilisez `ATTACHMENT_DOWNLOAD_MODE=proxy` lorsque le point de terminaison — un
+@@ -198,7 +198,7 @@ Utilisez `ATTACHMENT_DOWNLOAD_MODE=proxy` lorsque le point de terminaison — un
  | `RATE_LIMIT_API_UNAUTHENTICATED_PER_HOUR` | `0` | Échecs d'authentification par heure depuis une même IP cliente avant que l'API réponde `429` au lieu de `401` ; `0` signifie illimité |
  | `RATE_LIMIT_API_ACTION` | `enforce` | `enforce` refuse avec `429` les requêtes au-delà des limites `RATE_LIMIT_API_*` ; `observe` se contente de les signaler dans les métriques et les en-têtes `X-RateLimit-*` ; `off` les désactive |
  | `RATE_LIMIT_TRUSTED_PROXIES` | vide | CIDR des proxys autorisés à fournir `X-Forwarded-For`, séparés par des virgules |
@@ -1801,7 +1801,7 @@ index 5486a7c36..41a9458a3 100644
  
  Les déploiements situés derrière un proxy inverse doivent lister les plages d'adresses réelles de leurs proxys. Ne faites pas confiance à toutes les sources sans distinction, sinon les clients peuvent falsifier les IP transmises.
  
-@@ -488,6 +488,8 @@ La télémétrie propre à Multica pour les instances auto-hébergées envoie un
+@@ -492,6 +492,8 @@ La télémétrie propre à Multica pour les instances auto-hébergées envoie un
  
  `DO_NOT_TRACK` et `ANALYTICS_DISABLED` sont indépendantes. La première contrôle cet instantané anonyme propre à Multica ; la seconde contrôle l'intégration facultative avec PostHog.
  
@@ -1811,10 +1811,10 @@ index 5486a7c36..41a9458a3 100644
  
  - [Connexion et inscription](/auth-setup) — méthodes de connexion et restrictions d'inscription.
 diff --git a/apps/docs/content/docs/environment-variables.ja.mdx b/apps/docs/content/docs/environment-variables.ja.mdx
-index 350a3ffc8..79a500f52 100644
+index 4f4799378..82be6a3f7 100644
 --- a/apps/docs/content/docs/environment-variables.ja.mdx
 +++ b/apps/docs/content/docs/environment-variables.ja.mdx
-@@ -197,7 +197,7 @@ Word（`.docx`）、Excel（`.xlsx`、`.xls`）、アーカイブ（`.zip`、`.t
+@@ -198,7 +198,7 @@ Word（`.docx`）、Excel（`.xlsx`、`.xls`）、アーカイブ（`.zip`、`.t
  | `RATE_LIMIT_API_UNAUTHENTICATED_PER_HOUR` | `0` | 1 つのクライアント IP に 1 時間あたり許す認証失敗の回数。超えると API は `401` ではなく `429` を返す。`0` で無制限 |
  | `RATE_LIMIT_API_ACTION` | `enforce` | `enforce` は `RATE_LIMIT_API_*` の上限を超えたリクエストを `429` で拒否、`observe` はメトリクスと `X-RateLimit-*` ヘッダーで報告するだけ、`off` は無効化 |
  | `RATE_LIMIT_TRUSTED_PROXIES` | 空 | `X-Forwarded-For` の提供を許可するプロキシ CIDR。カンマ区切り |
@@ -1823,7 +1823,7 @@ index 350a3ffc8..79a500f52 100644
  
  リバースプロキシ配下のデプロイでは、実際のプロキシのネットワーク範囲を設定してください。すべての送信元を無条件に信頼してはいけません。クライアントが転送元 IP を偽装できてしまいます。
  
-@@ -491,6 +491,8 @@ multica config show
+@@ -495,6 +495,8 @@ multica config show
  
  `DO_NOT_TRACK` と `ANALYTICS_DISABLED` は独立しています。前者はこの匿名スナップショットを、後者は任意の PostHog 連携を制御します。
  
@@ -1833,10 +1833,10 @@ index 350a3ffc8..79a500f52 100644
  
  - [ログインとサインアップ](/auth-setup) — ログイン方式とサインアップ制限。
 diff --git a/apps/docs/content/docs/environment-variables.ko.mdx b/apps/docs/content/docs/environment-variables.ko.mdx
-index 6066c0ab2..2bfc9caba 100644
+index 14b32c36a..0414f93b7 100644
 --- a/apps/docs/content/docs/environment-variables.ko.mdx
 +++ b/apps/docs/content/docs/environment-variables.ko.mdx
-@@ -197,7 +197,7 @@ Word(`.docx`), Excel(`.xlsx`, `.xls`), 압축 파일(`.zip`, `.tar`, `.tar.gz`,
+@@ -198,7 +198,7 @@ Word(`.docx`), Excel(`.xlsx`, `.xls`), 압축 파일(`.zip`, `.tar`, `.tar.gz`,
  | `RATE_LIMIT_API_UNAUTHENTICATED_PER_HOUR` | `0` | 클라이언트 IP 하나에 시간당 허용하는 인증 실패 횟수. 넘으면 API가 `401` 대신 `429`로 응답. `0`이면 무제한 |
  | `RATE_LIMIT_API_ACTION` | `enforce` | `enforce`는 `RATE_LIMIT_API_*` 한도를 넘은 요청을 `429`로 거부, `observe`는 메트릭과 `X-RateLimit-*` 헤더로만 보고, `off`는 끔 |
  | `RATE_LIMIT_TRUSTED_PROXIES` | 비어 있음 | `X-Forwarded-For`를 제공하도록 허용할 proxy CIDR, 쉼표로 구분 |
@@ -1845,7 +1845,7 @@ index 6066c0ab2..2bfc9caba 100644
  
  reverse proxy 뒤에 배포한다면 실제 proxy 네트워크를 입력해야 합니다. 모든 출처를 그대로 신뢰하지 마세요. 클라이언트가 전달 IP를 위조할 수 있습니다.
  
-@@ -491,6 +491,8 @@ multica config show
+@@ -495,6 +495,8 @@ multica config show
  
  `DO_NOT_TRACK`과 `ANALYTICS_DISABLED`는 서로 독립적입니다. 전자는 이 익명 스냅샷을, 후자는 선택 사항인 PostHog 연동을 제어합니다.
  
@@ -1855,10 +1855,10 @@ index 6066c0ab2..2bfc9caba 100644
  
  - [로그인과 가입](/auth-setup) — 로그인 방식과 가입 제한을 알아봅니다.
 diff --git a/apps/docs/content/docs/environment-variables.mdx b/apps/docs/content/docs/environment-variables.mdx
-index a60718124..c0c9a3450 100644
+index f83dabba6..3b7e56a4b 100644
 --- a/apps/docs/content/docs/environment-variables.mdx
 +++ b/apps/docs/content/docs/environment-variables.mdx
-@@ -197,7 +197,7 @@ Use `ATTACHMENT_DOWNLOAD_MODE=proxy` when the endpoint — an internal MinIO, fo
+@@ -198,7 +198,7 @@ Use `ATTACHMENT_DOWNLOAD_MODE=proxy` when the endpoint — an internal MinIO, fo
  | `RATE_LIMIT_API_UNAUTHENTICATED_PER_HOUR` | `0` | Failed authentications per hour from one client IP before the API answers `429` instead of `401`; `0` is unlimited |
  | `RATE_LIMIT_API_ACTION` | `enforce` | `enforce` refuses requests past the `RATE_LIMIT_API_*` limits with `429`; `observe` only reports them in metrics and the `X-RateLimit-*` headers; `off` turns them off |
  | `RATE_LIMIT_TRUSTED_PROXIES` | empty | Comma-separated proxy CIDRs allowed to provide `X-Forwarded-For` |
@@ -1867,7 +1867,7 @@ index a60718124..c0c9a3450 100644
  
  Deployments behind a reverse proxy must list their real proxy ranges. Do not blanket-trust all sources, or clients can forge forwarded IPs.
  
-@@ -497,6 +497,8 @@ First-party self-host telemetry sends one deployment-level snapshot per UTC day
+@@ -501,6 +501,8 @@ First-party self-host telemetry sends one deployment-level snapshot per UTC day
  
  `DO_NOT_TRACK` and `ANALYTICS_DISABLED` are independent. The former controls this first-party anonymous snapshot; the latter controls the optional PostHog integration.
  
@@ -1877,10 +1877,10 @@ index a60718124..c0c9a3450 100644
  
  - [Sign-in and signup](/auth-setup) — sign-in methods and signup restrictions.
 diff --git a/apps/docs/content/docs/environment-variables.pt-BR.mdx b/apps/docs/content/docs/environment-variables.pt-BR.mdx
-index eddaa6446..73ad799d0 100644
+index eef8e51d1..4bad20a62 100644
 --- a/apps/docs/content/docs/environment-variables.pt-BR.mdx
 +++ b/apps/docs/content/docs/environment-variables.pt-BR.mdx
-@@ -197,7 +197,7 @@ Use `ATTACHMENT_DOWNLOAD_MODE=proxy` quando o endpoint — um MinIO interno, por
+@@ -198,7 +198,7 @@ Use `ATTACHMENT_DOWNLOAD_MODE=proxy` quando o endpoint — um MinIO interno, por
  | `RATE_LIMIT_API_UNAUTHENTICATED_PER_HOUR` | `0` | Falhas de autenticação por hora de um mesmo IP de cliente antes de a API responder `429` em vez de `401`; `0` é ilimitado |
  | `RATE_LIMIT_API_ACTION` | `enforce` | `enforce` recusa com `429` as requisições além dos limites `RATE_LIMIT_API_*`; `observe` apenas as reporta nas métricas e nos headers `X-RateLimit-*`; `off` os desliga |
  | `RATE_LIMIT_TRUSTED_PROXIES` | vazio | CIDRs de proxies confiáveis, separados por vírgula, autorizados a fornecer `X-Forwarded-For` |
@@ -1889,7 +1889,7 @@ index eddaa6446..73ad799d0 100644
  
  Implantações atrás de um proxy reverso devem listar seus intervalos reais de proxy. Não confie indistintamente em todas as origens, pois clientes podem falsificar IPs encaminhados.
  
-@@ -497,6 +497,8 @@ A telemetria própria de instâncias self-hosted envia um snapshot no nível da
+@@ -501,6 +501,8 @@ A telemetria própria de instâncias self-hosted envia um snapshot no nível da
  
  `DO_NOT_TRACK` e `ANALYTICS_DISABLED` são independentes. A primeira controla esse snapshot anônimo próprio; a segunda controla a integração opcional com o PostHog.
  
@@ -1899,10 +1899,10 @@ index eddaa6446..73ad799d0 100644
  
  - [Login e cadastro](/auth-setup) — métodos de login e restrições de cadastro.
 diff --git a/apps/docs/content/docs/environment-variables.zh-Hant.mdx b/apps/docs/content/docs/environment-variables.zh-Hant.mdx
-index 79676f919..bb044b949 100644
+index 9ed920236..fdf4945bb 100644
 --- a/apps/docs/content/docs/environment-variables.zh-Hant.mdx
 +++ b/apps/docs/content/docs/environment-variables.zh-Hant.mdx
-@@ -197,7 +197,7 @@ Word（`.docx`）、Excel（`.xlsx`、`.xls`）和壓縮檔（`.zip`、`.tar`、
+@@ -198,7 +198,7 @@ Word（`.docx`）、Excel（`.xlsx`、`.xls`）和壓縮檔（`.zip`、`.tar`、
  | `RATE_LIMIT_API_UNAUTHENTICATED_PER_HOUR` | `0` | 同一客戶端 IP 每小時允許的認證失敗次數，超出後 API 回傳 `429` 而不是 `401`；`0` 為不限 |
  | `RATE_LIMIT_API_ACTION` | `enforce` | `enforce` 以 `429` 拒絕超出 `RATE_LIMIT_API_*` 額度的請求；`observe` 只在指標和 `X-RateLimit-*` header 中回報；`off` 關閉 |
  | `RATE_LIMIT_TRUSTED_PROXIES` | 空 | 允許提供 `X-Forwarded-For` 的代理 CIDR，逗號分隔 |
@@ -1911,7 +1911,7 @@ index 79676f919..bb044b949 100644
  
  反向代理後的部署需要填寫真實代理網段。不要直接信任所有來源，否則客戶端可以偽造轉發 IP。
  
-@@ -491,6 +491,8 @@ multica config show
+@@ -495,6 +495,8 @@ multica config show
  
  `DO_NOT_TRACK` 與 `ANALYTICS_DISABLED` 相互獨立：前者控制這份首方匿名快照，後者控制可選的 PostHog 整合。
  
@@ -1921,10 +1921,10 @@ index 79676f919..bb044b949 100644
  
  - [登入與註冊](/auth-setup) — 登入方式與註冊限制。
 diff --git a/apps/docs/content/docs/environment-variables.zh.mdx b/apps/docs/content/docs/environment-variables.zh.mdx
-index 8cb1ad1ef..6556590c8 100644
+index d8abdd3fd..8421aca2d 100644
 --- a/apps/docs/content/docs/environment-variables.zh.mdx
 +++ b/apps/docs/content/docs/environment-variables.zh.mdx
-@@ -197,7 +197,7 @@ Word（`.docx`）、Excel（`.xlsx`、`.xls`）和压缩包（`.zip`、`.tar`、
+@@ -198,7 +198,7 @@ Word（`.docx`）、Excel（`.xlsx`、`.xls`）和压缩包（`.zip`、`.tar`、
  | `RATE_LIMIT_API_UNAUTHENTICATED_PER_HOUR` | `0` | 同一客户端 IP 每小时允许的认证失败次数，超出后 API 返回 `429` 而不是 `401`；`0` 为不限 |
  | `RATE_LIMIT_API_ACTION` | `enforce` | `enforce` 用 `429` 拒绝超出 `RATE_LIMIT_API_*` 额度的请求；`observe` 只在指标和 `X-RateLimit-*` header 中报告；`off` 关闭 |
  | `RATE_LIMIT_TRUSTED_PROXIES` | 空 | 允许提供 `X-Forwarded-For` 的代理 CIDR，逗号分隔 |
@@ -1933,7 +1933,7 @@ index 8cb1ad1ef..6556590c8 100644
  
  反向代理后的部署需要填写真实代理网段。不要直接信任所有来源，否则客户端可以伪造转发 IP。
  
-@@ -491,6 +491,8 @@ multica config show
+@@ -495,6 +495,8 @@ multica config show
  
  `DO_NOT_TRACK` 与 `ANALYTICS_DISABLED` 相互独立：前者控制这份首方匿名快照，后者控制可选的 PostHog 集成。
  
@@ -3644,10 +3644,10 @@ index dbc4e51e4..3f45c809a 100644
      renderInitializer({ api: makeApiWithConfigResponse({
        daemon_server_url: " https://api.example.com/// ",
 diff --git a/packages/core/platform/auth-initializer.tsx b/packages/core/platform/auth-initializer.tsx
-index df5333d7d..110bdea40 100644
+index f8691ec57..844fdad4d 100644
 --- a/packages/core/platform/auth-initializer.tsx
 +++ b/packages/core/platform/auth-initializer.tsx
-@@ -250,7 +250,7 @@ export function AuthInitializer({
+@@ -254,7 +254,7 @@ export function AuthInitializer({
          expired: false,
          accessNotAllowed: false,
        });
@@ -4529,10 +4529,10 @@ index f968796eb..48a1f4cd9 100644
  	orig := updateDownloadTimeout
  	updateDownloadTimeout = 0
 diff --git a/server/cmd/server/router.go b/server/cmd/server/router.go
-index f79cb3287..107a82ba9 100644
+index 97e2e141b..f3a00e76d 100644
 --- a/server/cmd/server/router.go
 +++ b/server/cmd/server/router.go
-@@ -2016,7 +2016,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
+@@ -2018,7 +2018,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
  	// /v1 prevents the Public API from accepting session cookies.
  	r.Group(func(r chi.Router) {
  		r.Use(apiRateLimiter.AuthFailures)
@@ -4541,7 +4541,7 @@ index f79cb3287..107a82ba9 100644
  		r.Use(apiRateLimiter.Middleware)
  		r.Route(pluginBridgePrefix, func(r chi.Router) {
  			registerPluginActionRoutes(r, h)
-@@ -2028,7 +2028,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
+@@ -2030,7 +2030,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
  
  	r.Group(func(r chi.Router) {
  		r.Use(apiRateLimiter.AuthFailures)
@@ -5400,10 +5400,10 @@ index ad7f54f63..5cbfd1c43 100644
  
  	d.tryAutoUpdate(context.Background())
 diff --git a/server/internal/daemon/daemon.go b/server/internal/daemon/daemon.go
-index c86784596..8dd8730aa 100644
+index 4333b5083..a5dcdac2d 100644
 --- a/server/internal/daemon/daemon.go
 +++ b/server/internal/daemon/daemon.go
-@@ -964,9 +964,8 @@ type Daemon struct {
+@@ -967,9 +967,8 @@ type Daemon struct {
  	// lease. New sets the production default; zero-valued test daemons fall
  	// back to the same default in startTaskPrepareLeaseExtender.
  	prepareLeaseRefresh time.Duration
@@ -5415,7 +5415,7 @@ index c86784596..8dd8730aa 100644
  	runUpdateFn func(targetVersion string) (string, error)
  }
  
-@@ -5985,21 +5984,9 @@ func (d *Daemon) tryBeginServerUpdate(ctx context.Context) serverUpdateAcquireRe
+@@ -5988,21 +5987,9 @@ func (d *Daemon) tryBeginServerUpdate(ctx context.Context) serverUpdateAcquireRe
  	}
  }
  
@@ -5512,10 +5512,10 @@ index c23d8c229..c064b1139 100644
  }
  
 diff --git a/server/internal/handler/handler.go b/server/internal/handler/handler.go
-index 0feb0ca85..ab8d1b591 100644
+index 3e65b9f8c..a4b769a65 100644
 --- a/server/internal/handler/handler.go
 +++ b/server/internal/handler/handler.go
-@@ -117,8 +117,8 @@ type Config struct {
+@@ -118,8 +118,8 @@ type Config struct {
  	// from PublicURL because split app/API deployments use different origins.
  	AppURL string
  	// TrustedProxies are CIDRs whose source IP we trust to set
@@ -5659,5 +5659,5 @@ index 995a061e5..38b027e2d 100644
  	}
  	// Clients prefer the session-bound cookie, so mirror that here: the one
 -- 
-2.56.1
+2.98.0
 

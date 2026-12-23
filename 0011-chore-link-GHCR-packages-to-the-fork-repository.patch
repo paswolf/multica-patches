@@ -1,7 +1,7 @@
-From fe369d0140ec77658d0df5de5788e40c81dd1680 Mon Sep 17 00:00:00 2001
+From f589bbbedbf5aec27ca4052cca4a1e412b45c749 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 14:00:02 +0100
-Subject: [PATCH 11/23] chore: link GHCR packages to the fork repository
+Subject: [PATCH 11/24] chore: link GHCR packages to the fork repository
 
 - Container images carry org.opencontainers.image.source so GHCR associates new versions with paswolf/multica.
 - The chart carries the same OCI annotation.
@@ -65,5 +65,5 @@ index 34efbbf63..5435c8e75 100644
 +annotations:
 +  org.opencontainers.image.source: https://github.com/paswolf/multica
 -- 
-2.56.1
+2.98.0
 

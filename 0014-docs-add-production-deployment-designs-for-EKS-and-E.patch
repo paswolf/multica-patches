@@ -1,7 +1,7 @@
-From dbd0573b4972424daf43e708841cbba63d60dd87 Mon Sep 17 00:00:00 2001
+From 3ec76c1ba2e10fbfa2eb333433d0c4c2e822f8fa Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 23:15:15 +0100
-Subject: [PATCH 14/23] docs: add production deployment designs for EKS and ECS
+Subject: [PATCH 14/24] docs: add production deployment designs for EKS and ECS
 
 Two designs for running the fork on AWS: one on EKS with the fork's
 Helm chart, one on ECS with Fargate behind Zscaler Private Access.
@@ -9472,5 +9472,5 @@ literal 0
 HcmV?d00001
 
 -- 
-2.56.1
+2.98.0
 

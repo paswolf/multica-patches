@@ -1,7 +1,7 @@
-From 5cbeba14c57f06fc7bc80dca33c6ab9b80d8f651 Mon Sep 17 00:00:00 2001
+From 8809e51b44ea0af310e5ef329624e1bc6f7461d8 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sun, 20 Dec 2026 12:26:16 +0100
-Subject: [PATCH 23/23] fix(star-prompt): stop showing the GitHub star card
+Subject: [PATCH 23/24] fix(star-prompt): stop showing the GitHub star card
 
 Stub StarPrompt in the star-prompt barrel, which the web and desktop
 shells mount it through, so the "Star us on GitHub" card never opens.
@@ -26,5 +26,5 @@ index a86496434..2b728adfc 100644
 +  return null;
 +}
 -- 
-2.56.1
+2.98.0
 

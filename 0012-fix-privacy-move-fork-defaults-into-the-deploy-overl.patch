@@ -1,7 +1,7 @@
-From 5b45cd11ac521121ec6a64052f434a68688f64cd Mon Sep 17 00:00:00 2001
+From 6a2e0d43aa0c0814db2619e8e18b1e08568f3b99 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 16:05:28 +0100
-Subject: [PATCH 12/23] fix(privacy): move fork defaults into the deploy
+Subject: [PATCH 12/24] fix(privacy): move fork defaults into the deploy
  overlays
 
 Keep upstream values.yaml and docker-compose.selfhost.yml unchanged so
@@ -186,10 +186,10 @@ index fbe38d52f..afed0911a 100644
 +    themeStore:
 +      registryUrl: "off"
 diff --git a/deploy/helm/multica/values.yaml b/deploy/helm/multica/values.yaml
-index 2aa34bc11..5cfd3fde9 100644
+index 5908dcb3f..ec50a93f2 100644
 --- a/deploy/helm/multica/values.yaml
 +++ b/deploy/helm/multica/values.yaml
-@@ -188,14 +188,14 @@ backend:
+@@ -199,14 +199,14 @@ backend:
      # addresses (alice@example.com) or whole domains (*@example.com).
      # Empty = no restriction. Anyone else gets 403 on every API call.
      accessAllowedEmails: ""
@@ -267,10 +267,10 @@ index d82c4e54a..0e7c80903 100644
 -    image: ghcr.io/paswolf/multica-web:${MULTICA_IMAGE_TAG:-latest}
 +    image: ghcr.io/paswolf/multica-web:${PASWOLF_IMAGE_TAG:?set PASWOLF_IMAGE_TAG to a fork release tag such as v0.15.0-paswolf.1}
 diff --git a/server/cmd/server/router.go b/server/cmd/server/router.go
-index 8fb75b110..f79cb3287 100644
+index 0090e33e4..97e2e141b 100644
 --- a/server/cmd/server/router.go
 +++ b/server/cmd/server/router.go
-@@ -3447,12 +3447,18 @@ func optionalUUID(s string) pgtype.UUID {
+@@ -3460,12 +3460,18 @@ func optionalUUID(s string) pgtype.UUID {
  	return util.MustParseUUID(s)
  }
  
@@ -325,5 +325,5 @@ index 000000000..18a9a976a
 +	}
 +}
 -- 
-2.56.1
+2.98.0
 

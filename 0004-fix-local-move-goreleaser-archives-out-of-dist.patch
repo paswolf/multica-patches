@@ -1,7 +1,7 @@
-From b1af3ce60abe4b5a34d35134370bc6c27820b2c4 Mon Sep 17 00:00:00 2001
+From a23f232e26085b7a2de08e328e07630c9d50746f Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 15:46:41 +0100
-Subject: [PATCH 04/23] fix(local): move goreleaser archives out of dist
+Subject: [PATCH 04/24] fix(local): move goreleaser archives out of dist
 
 - goreleaser 2.14 has no --dist flag; keep the upstream output path and move only the release files.
 ---
@@ -25,5 +25,5 @@ index 28b028bdf..b15366748 100644
  # create/update the fork GitHub release and attach the CLI archives
  release-cli tag=paswolf_tag:
 -- 
-2.56.1
+2.98.0
 

@@ -1,7 +1,7 @@
-From 4f0b219530396b835a0a9c4bbee3e1be693f6143 Mon Sep 17 00:00:00 2001
+From b5a245ef56b3299bb41e6dd92f256bd8ff36c177 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 12:54:33 +0100
-Subject: [PATCH 09/23] fix(privacy): honor DO_NOT_TRACK for client usage
+Subject: [PATCH 09/24] fix(privacy): honor DO_NOT_TRACK for client usage
  collection
 
 - The Helm chart now defaults to DO_NOT_TRACK=1 and disables the VCS integration surface.
@@ -28,10 +28,10 @@ index 9090733dc..2a58bdabf 100644
    (4 critical, 105 high, 143 medium, 34 low) — 285 npm, 1 Go (`chi`). Critical
    fixes are tracked as local commits, not folded into unrelated changes.
 diff --git a/deploy/helm/multica/values.yaml b/deploy/helm/multica/values.yaml
-index 5cfd3fde9..2aa34bc11 100644
+index ec50a93f2..5908dcb3f 100644
 --- a/deploy/helm/multica/values.yaml
 +++ b/deploy/helm/multica/values.yaml
-@@ -188,14 +188,14 @@ backend:
+@@ -199,14 +199,14 @@ backend:
      # addresses (alice@example.com) or whole domains (*@example.com).
      # Empty = no restriction. Anyone else gets 403 on every API call.
      accessAllowedEmails: ""
@@ -55,10 +55,10 @@ index 5cfd3fde9..2aa34bc11 100644
      # registryUrl points it at another registry's index.json. Empty keeps the
      # official registry.
 diff --git a/server/cmd/server/main.go b/server/cmd/server/main.go
-index dc83fcac6..7634c88a8 100644
+index b124d2dde..3d329d3e8 100644
 --- a/server/cmd/server/main.go
 +++ b/server/cmd/server/main.go
-@@ -768,6 +768,7 @@ func main() {
+@@ -807,6 +807,7 @@ func main() {
  		LLMDisableThinking:  llmDisableThinking,
  		APIRateLimitRedis:   apiRateLimitRedis,
  		CacheRedis:          cacheRedis,
@@ -67,7 +67,7 @@ index dc83fcac6..7634c88a8 100644
  	// member_delegation_day exists only for self-host telemetry; DO_NOT_TRACK
  	// stops writing it as well as sending the snapshot.
 diff --git a/server/cmd/server/router.go b/server/cmd/server/router.go
-index ded58fee2..8fb75b110 100644
+index 5291fdb50..0090e33e4 100644
 --- a/server/cmd/server/router.go
 +++ b/server/cmd/server/router.go
 @@ -261,6 +261,10 @@ func NewRouter(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus, analytics
@@ -81,7 +81,7 @@ index ded58fee2..8fb75b110 100644
  	// AgentSecrets seals agent env / args / MCP config at rest. Nil keeps
  	// plaintext storage; main loads it with loadAgentSecrets.
  	AgentSecrets        *agentsecret.Codec
-@@ -2077,7 +2081,16 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
+@@ -2079,7 +2083,16 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
  		r.Post("/api/auth/refresh", h.RefreshSession)
  		r.Post("/api/upload-file", h.UploadFile)
  		r.Post("/api/feedback", h.CreateFeedback)
@@ -100,5 +100,5 @@ index ded58fee2..8fb75b110 100644
  		// Note (MUL-4309): the generic OpenAI-compatible passthrough endpoints
  		// (POST /api/llm/v1/chat/completions[/stream]) were intentionally
 -- 
-2.56.1
+2.98.0
 

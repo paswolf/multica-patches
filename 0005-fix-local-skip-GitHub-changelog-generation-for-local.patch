@@ -1,7 +1,7 @@
-From 53a493f68d3fcb1c228b3f221d2375a663522d8f Mon Sep 17 00:00:00 2001
+From cf1d961488985e53322c0d0184a4963fd7d118dd Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 15:47:48 +0100
-Subject: [PATCH 05/23] fix(local): skip GitHub changelog generation for local
+Subject: [PATCH 05/24] fix(local): skip GitHub changelog generation for local
  CLI builds
 
 - GoReleaser otherwise calls the compare API and fails without credentials.
@@ -27,5 +27,5 @@ index b15366748..c09e7d2ed 100644
      shopt -s nullglob
      mv dist/*.tar.gz dist/*.zip dist/checksums.txt "{{dist}}/cli"/
 -- 
-2.56.1
+2.98.0
 

@@ -1,7 +1,7 @@
-From b46b50b4167c72d7365fc2e31b97e63cb36d7920 Mon Sep 17 00:00:00 2001
+From 8cde612366d233467f7a18467411f4f43f87e3cd Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 15:44:50 +0100
-Subject: [PATCH 02/23] chore(local): disable automatic workflows
+Subject: [PATCH 02/24] chore(local): disable automatic workflows
 
 - Every workflow is manual dispatch only; promote-release keeps workflow_call.
 - No push, pull_request, or schedule trigger can start a run in this fork.
@@ -15,7 +15,7 @@ Subject: [PATCH 02/23] chore(local): disable automatic workflows
  6 files changed, 18 insertions(+), 73 deletions(-)
 
 diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
-index ea0eddc7b..e7467531d 100644
+index b0e656631..dc7e8a141 100644
 --- a/.github/workflows/ci.yml
 +++ b/.github/workflows/ci.yml
 @@ -1,13 +1,6 @@
@@ -206,5 +206,5 @@ index ab66fee1e..b152d72cb 100644
    group: release-${{ github.ref }}
    cancel-in-progress: false
 -- 
-2.56.1
+2.98.0
 

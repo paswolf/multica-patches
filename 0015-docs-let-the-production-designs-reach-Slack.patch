@@ -1,7 +1,7 @@
-From 765056cf719d334f5e4093fc559c9ebf79a02a19 Mon Sep 17 00:00:00 2001
+From ddbfc1e7a6f817ae30c14ac95eb1701990661d14 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sun, 13 Dec 2026 03:04:05 +0100
-Subject: [PATCH 15/23] docs: let the production designs reach Slack
+Subject: [PATCH 15/24] docs: let the production designs reach Slack
 
 Both designs had no route to the internet, which kept every chat
 integration off. Slack is needed, so each now has one filtered way out.
@@ -522,5 +522,5 @@ index 25c45436e..25b365235 100644
  | SMTP credentials | A scoped IAM user for SES SMTP | SES Mail Manager's authenticated SMTP endpoint |
  | Attachment downloads | Streamed by the backend (`proxy`) | CloudFront signed URLs |
 -- 
-2.56.1
+2.98.0
 

@@ -1,7 +1,7 @@
-From 69f1dde11f2e65cec70cac002d6e47824dc665fe Mon Sep 17 00:00:00 2001
+From d5967e6d2e59268407dc799ae18623e79d012803 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 15:48:30 +0100
-Subject: [PATCH 06/23] docs(local): record the current Dependabot baseline
+Subject: [PATCH 06/24] docs(local): record the current Dependabot baseline
 
 - 286 open alerts on the fork default branch: 4 critical, 105 high, 143 medium, 34 low.
 ---
@@ -40,5 +40,5 @@ index f61e11d0a..063ff94a3 100644
  ## Docker and Helm consumers
  
 -- 
-2.56.1
+2.98.0
 

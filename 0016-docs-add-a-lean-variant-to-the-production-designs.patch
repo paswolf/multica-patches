@@ -1,7 +1,7 @@
-From 0db67a34c34aa236f8d69d7faf560ff29f403c28 Mon Sep 17 00:00:00 2001
+From 7f4618ce7bdb4a3d4791a8cfeb02fc4c95de27d5 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sun, 13 Dec 2026 14:53:59 +0100
-Subject: [PATCH 16/23] docs: add a lean variant to the production designs
+Subject: [PATCH 16/24] docs: add a lean variant to the production designs
 
 Both AWS designs gain a lean variant and recommend it as the starting
 point: one backend replica without Valkey, a Single-AZ db.t4g.medium,
@@ -339,5 +339,5 @@ index 25b365235..d1cfc0c4c 100644
  | Who can reach Multica | Internal ALB, if every user and daemon is on the VPN | Internet-facing ALB with WAF and the company-only access list |
  | Egress | VPC endpoints for AWS; Network Firewall with a Slack-only allowlist and a NAT gateway, in one AZ | The company's central inspected egress, if there is one; or the firewall in every AZ, for a Slack path that survives a zone failure |
 -- 
-2.56.1
+2.98.0
 
