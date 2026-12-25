@@ -1,7 +1,7 @@
-From 1ff13439bbde57380a710f1c2ab7262efd2e2a1d Mon Sep 17 00:00:00 2001
+From 9d2e9c755e022f63c3861cb9b142f4842728a159 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sun, 20 Dec 2026 11:09:32 +0100
-Subject: [PATCH 21/24] Moved all the docs to the wiki and restored as much of
+Subject: [PATCH 21/26] Moved all the docs to the wiki and restored as much of
  the upstream code as possible to prevent merge conflicts
 
 ---
@@ -76,7 +76,7 @@ Subject: [PATCH 21/24] Moved all the docs to the wiki and restored as much of
  packages/core/analytics/index.ts              |  77 ++--
  .../core/analytics/redact-exception.test.ts   |   7 +-
  packages/core/analytics/redact-exception.ts   |  30 +-
- packages/core/auth/store.ts                   |   6 +-
+ packages/core/auth/store.ts                   |   4 +-
  .../core/diagnostics/diagnostic-context.ts    |   4 +-
  .../core/diagnostics/freeze-watchdog.test.ts  |  13 +-
  packages/core/diagnostics/freeze-watchdog.ts  |   7 +-
@@ -110,7 +110,7 @@ Subject: [PATCH 21/24] Moved all the docs to the wiki and restored as much of
  server/internal/middleware/auth.go            |   7 +-
  server/internal/middleware/session_renewal.go |   5 +-
  .../middleware/session_renewal_test.go        |  25 +-
- 105 files changed, 1265 insertions(+), 2018 deletions(-)
+ 105 files changed, 1264 insertions(+), 2017 deletions(-)
  create mode 100644 .env.example.paswolf
  delete mode 100644 CHANGELOG_PASWOLF.md
  delete mode 100644 PASWOLF_UPGRADE.md
@@ -490,7 +490,7 @@ index 58c19267a..000000000
 -- Fork tags use `-paswolf.<n>` so they never collide with upstream tags, and
 -  CLI self-update intentionally ignores them.
 diff --git a/CLI_AND_DAEMON.md b/CLI_AND_DAEMON.md
-index 36ce703cd..efdf81876 100644
+index 669435ee7..4e0de4d7c 100644
 --- a/CLI_AND_DAEMON.md
 +++ b/CLI_AND_DAEMON.md
 @@ -4,16 +4,22 @@ The `multica` CLI connects your local machine to Multica. It handles authenticat
@@ -1299,7 +1299,7 @@ index db23a68cc..b2747f95e 100644
    }
  }
 diff --git a/apps/docs/content/docs/cli.fr.mdx b/apps/docs/content/docs/cli.fr.mdx
-index a7cffae99..60311d69e 100644
+index 55f744848..2f443954d 100644
 --- a/apps/docs/content/docs/cli.fr.mdx
 +++ b/apps/docs/content/docs/cli.fr.mdx
 @@ -14,13 +14,7 @@ Le CLI Multica sert à la fois à connecter des runtimes locaux et à gérer, de
@@ -1334,7 +1334,7 @@ index a7cffae99..60311d69e 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.ja.mdx b/apps/docs/content/docs/cli.ja.mdx
-index 589efe047..591f6c7f7 100644
+index 227e2dc1b..e3c00fcbc 100644
 --- a/apps/docs/content/docs/cli.ja.mdx
 +++ b/apps/docs/content/docs/cli.ja.mdx
 @@ -14,13 +14,7 @@ Multica CLI は、ローカルのランタイムを接続する役割と、タ
@@ -1369,7 +1369,7 @@ index 589efe047..591f6c7f7 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.ko.mdx b/apps/docs/content/docs/cli.ko.mdx
-index 592d26ce1..6734eed8f 100644
+index a048a047d..bd961bc88 100644
 --- a/apps/docs/content/docs/cli.ko.mdx
 +++ b/apps/docs/content/docs/cli.ko.mdx
 @@ -14,13 +14,7 @@ Multica CLI는 로컬 런타임을 연결할 뿐 아니라 터미널에서 워
@@ -1404,7 +1404,7 @@ index 592d26ce1..6734eed8f 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.mdx b/apps/docs/content/docs/cli.mdx
-index 29efbcef4..8e3f4781b 100644
+index da49a4cb0..f6788e271 100644
 --- a/apps/docs/content/docs/cli.mdx
 +++ b/apps/docs/content/docs/cli.mdx
 @@ -14,13 +14,7 @@ The Multica CLI both connects local runtimes and manages workspaces, issues, age
@@ -1439,7 +1439,7 @@ index 29efbcef4..8e3f4781b 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.pt-BR.mdx b/apps/docs/content/docs/cli.pt-BR.mdx
-index 4584425c5..8062da8e2 100644
+index 0262717ef..7491f64be 100644
 --- a/apps/docs/content/docs/cli.pt-BR.mdx
 +++ b/apps/docs/content/docs/cli.pt-BR.mdx
 @@ -14,13 +14,7 @@ A CLI do Multica conecta runtimes locais e gerencia espaços de trabalho, tarefa
@@ -1474,7 +1474,7 @@ index 4584425c5..8062da8e2 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.zh-Hant.mdx b/apps/docs/content/docs/cli.zh-Hant.mdx
-index 5c320105e..0d47c3a64 100644
+index 546c1c4aa..fcb346937 100644
 --- a/apps/docs/content/docs/cli.zh-Hant.mdx
 +++ b/apps/docs/content/docs/cli.zh-Hant.mdx
 @@ -14,13 +14,7 @@ Multica CLI 既負責連線本機執行時，也可以在終端中管理工作
@@ -1509,7 +1509,7 @@ index 5c320105e..0d47c3a64 100644
  
  ```bash
 diff --git a/apps/docs/content/docs/cli.zh.mdx b/apps/docs/content/docs/cli.zh.mdx
-index d9e0b7c9e..e3a3e3803 100644
+index bece4eb0d..e0a591c4f 100644
 --- a/apps/docs/content/docs/cli.zh.mdx
 +++ b/apps/docs/content/docs/cli.zh.mdx
 @@ -14,13 +14,7 @@ Multica CLI 既负责连接本机运行时，也可以在终端中管理工作
@@ -1698,10 +1698,10 @@ index 4ea3e3e31..25c812836 100644
  ```
  
 diff --git a/apps/docs/content/docs/desktop-app.fr.mdx b/apps/docs/content/docs/desktop-app.fr.mdx
-index 6f5543e55..726b639f4 100644
+index 7d4b7d750..7ab95432d 100644
 --- a/apps/docs/content/docs/desktop-app.fr.mdx
 +++ b/apps/docs/content/docs/desktop-app.fr.mdx
-@@ -213,7 +213,7 @@ Vous pouvez le vérifier vous-même : chaque release GitHub publie un fichier `c
+@@ -215,7 +215,7 @@ Vous pouvez le vérifier vous-même : chaque release GitHub publie un fichier `c
  Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
  ```
  
@@ -1711,10 +1711,10 @@ index 6f5543e55..726b639f4 100644
  Corrigez-le en trois étapes :
  
 diff --git a/apps/docs/content/docs/desktop-app.ja.mdx b/apps/docs/content/docs/desktop-app.ja.mdx
-index 5b67afded..ce16b02ca 100644
+index 0c40bb218..501795e18 100644
 --- a/apps/docs/content/docs/desktop-app.ja.mdx
 +++ b/apps/docs/content/docs/desktop-app.ja.mdx
-@@ -213,7 +213,7 @@ C:\Users\<ユーザー名>\AppData\Local\Programs\@multicadesktop\resources\app.
+@@ -215,7 +215,7 @@ C:\Users\<ユーザー名>\AppData\Local\Programs\@multicadesktop\resources\app.
  Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
  ```
  
@@ -1724,10 +1724,10 @@ index 5b67afded..ce16b02ca 100644
  次の 3 つの手順で対処します。
  
 diff --git a/apps/docs/content/docs/desktop-app.ko.mdx b/apps/docs/content/docs/desktop-app.ko.mdx
-index bdc5631cf..fefc44713 100644
+index 5f53ee2ae..2d63dc5d0 100644
 --- a/apps/docs/content/docs/desktop-app.ko.mdx
 +++ b/apps/docs/content/docs/desktop-app.ko.mdx
-@@ -213,7 +213,7 @@ C:\Users\<사용자>\AppData\Local\Programs\@multicadesktop\resources\app.asar.u
+@@ -215,7 +215,7 @@ C:\Users\<사용자>\AppData\Local\Programs\@multicadesktop\resources\app.asar.u
  Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
  ```
  
@@ -1737,10 +1737,10 @@ index bdc5631cf..fefc44713 100644
  다음 세 단계로 해결합니다.
  
 diff --git a/apps/docs/content/docs/desktop-app.mdx b/apps/docs/content/docs/desktop-app.mdx
-index f21386a80..bc40b76f9 100644
+index 4fb5d962d..4b6fdb6f7 100644
 --- a/apps/docs/content/docs/desktop-app.mdx
 +++ b/apps/docs/content/docs/desktop-app.mdx
-@@ -213,7 +213,7 @@ You can verify it yourself: each GitHub release publishes a `checksums.txt` cove
+@@ -215,7 +215,7 @@ You can verify it yourself: each GitHub release publishes a `checksums.txt` cove
  Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
  ```
  
@@ -1750,10 +1750,10 @@ index f21386a80..bc40b76f9 100644
  Fix it in three steps:
  
 diff --git a/apps/docs/content/docs/desktop-app.pt-BR.mdx b/apps/docs/content/docs/desktop-app.pt-BR.mdx
-index f0012a8e7..fdcc5defa 100644
+index e9ea9390a..0cb36b00d 100644
 --- a/apps/docs/content/docs/desktop-app.pt-BR.mdx
 +++ b/apps/docs/content/docs/desktop-app.pt-BR.mdx
-@@ -213,7 +213,7 @@ Você pode verificar por conta própria: cada release no GitHub publica um arqui
+@@ -215,7 +215,7 @@ Você pode verificar por conta própria: cada release no GitHub publica um arqui
  Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
  ```
  
@@ -1763,10 +1763,10 @@ index f0012a8e7..fdcc5defa 100644
  Corrija em três etapas:
  
 diff --git a/apps/docs/content/docs/desktop-app.zh-Hant.mdx b/apps/docs/content/docs/desktop-app.zh-Hant.mdx
-index 740d7338d..18db9dc39 100644
+index 04346217c..2bc1fbef8 100644
 --- a/apps/docs/content/docs/desktop-app.zh-Hant.mdx
 +++ b/apps/docs/content/docs/desktop-app.zh-Hant.mdx
-@@ -213,7 +213,7 @@ C:\Users\<你>\AppData\Local\Programs\@multicadesktop\resources\app.asar.unpacke
+@@ -215,7 +215,7 @@ C:\Users\<你>\AppData\Local\Programs\@multicadesktop\resources\app.asar.unpacke
  Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
  ```
  
@@ -1776,10 +1776,10 @@ index 740d7338d..18db9dc39 100644
  按下面三步處理：
  
 diff --git a/apps/docs/content/docs/desktop-app.zh.mdx b/apps/docs/content/docs/desktop-app.zh.mdx
-index a133b0ed9..33d9d662d 100644
+index 0a5cc4c03..bb15861c6 100644
 --- a/apps/docs/content/docs/desktop-app.zh.mdx
 +++ b/apps/docs/content/docs/desktop-app.zh.mdx
-@@ -213,7 +213,7 @@ C:\Users\<你>\AppData\Local\Programs\@multicadesktop\resources\app.asar.unpacke
+@@ -215,7 +215,7 @@ C:\Users\<你>\AppData\Local\Programs\@multicadesktop\resources\app.asar.unpacke
  Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
  ```
  
@@ -1789,7 +1789,7 @@ index a133b0ed9..33d9d662d 100644
  按下面三步处理：
  
 diff --git a/apps/docs/content/docs/environment-variables.fr.mdx b/apps/docs/content/docs/environment-variables.fr.mdx
-index 1de4bfcfa..19b929f02 100644
+index 5d4710586..38d8ec2dc 100644
 --- a/apps/docs/content/docs/environment-variables.fr.mdx
 +++ b/apps/docs/content/docs/environment-variables.fr.mdx
 @@ -198,7 +198,7 @@ Utilisez `ATTACHMENT_DOWNLOAD_MODE=proxy` lorsque le point de terminaison — un
@@ -1811,7 +1811,7 @@ index 1de4bfcfa..19b929f02 100644
  
  - [Connexion et inscription](/auth-setup) — méthodes de connexion et restrictions d'inscription.
 diff --git a/apps/docs/content/docs/environment-variables.ja.mdx b/apps/docs/content/docs/environment-variables.ja.mdx
-index 4f4799378..82be6a3f7 100644
+index cf4f7cc95..994dacf17 100644
 --- a/apps/docs/content/docs/environment-variables.ja.mdx
 +++ b/apps/docs/content/docs/environment-variables.ja.mdx
 @@ -198,7 +198,7 @@ Word（`.docx`）、Excel（`.xlsx`、`.xls`）、アーカイブ（`.zip`、`.t
@@ -1833,7 +1833,7 @@ index 4f4799378..82be6a3f7 100644
  
  - [ログインとサインアップ](/auth-setup) — ログイン方式とサインアップ制限。
 diff --git a/apps/docs/content/docs/environment-variables.ko.mdx b/apps/docs/content/docs/environment-variables.ko.mdx
-index 14b32c36a..0414f93b7 100644
+index d154fdcf3..d5ed386a0 100644
 --- a/apps/docs/content/docs/environment-variables.ko.mdx
 +++ b/apps/docs/content/docs/environment-variables.ko.mdx
 @@ -198,7 +198,7 @@ Word(`.docx`), Excel(`.xlsx`, `.xls`), 압축 파일(`.zip`, `.tar`, `.tar.gz`,
@@ -1855,7 +1855,7 @@ index 14b32c36a..0414f93b7 100644
  
  - [로그인과 가입](/auth-setup) — 로그인 방식과 가입 제한을 알아봅니다.
 diff --git a/apps/docs/content/docs/environment-variables.mdx b/apps/docs/content/docs/environment-variables.mdx
-index f83dabba6..3b7e56a4b 100644
+index 048a862f5..3842db879 100644
 --- a/apps/docs/content/docs/environment-variables.mdx
 +++ b/apps/docs/content/docs/environment-variables.mdx
 @@ -198,7 +198,7 @@ Use `ATTACHMENT_DOWNLOAD_MODE=proxy` when the endpoint — an internal MinIO, fo
@@ -1877,7 +1877,7 @@ index f83dabba6..3b7e56a4b 100644
  
  - [Sign-in and signup](/auth-setup) — sign-in methods and signup restrictions.
 diff --git a/apps/docs/content/docs/environment-variables.pt-BR.mdx b/apps/docs/content/docs/environment-variables.pt-BR.mdx
-index eef8e51d1..4bad20a62 100644
+index fad10146f..c2df70dd2 100644
 --- a/apps/docs/content/docs/environment-variables.pt-BR.mdx
 +++ b/apps/docs/content/docs/environment-variables.pt-BR.mdx
 @@ -198,7 +198,7 @@ Use `ATTACHMENT_DOWNLOAD_MODE=proxy` quando o endpoint — um MinIO interno, por
@@ -1899,7 +1899,7 @@ index eef8e51d1..4bad20a62 100644
  
  - [Login e cadastro](/auth-setup) — métodos de login e restrições de cadastro.
 diff --git a/apps/docs/content/docs/environment-variables.zh-Hant.mdx b/apps/docs/content/docs/environment-variables.zh-Hant.mdx
-index 9ed920236..fdf4945bb 100644
+index b86fad7bc..379b316b6 100644
 --- a/apps/docs/content/docs/environment-variables.zh-Hant.mdx
 +++ b/apps/docs/content/docs/environment-variables.zh-Hant.mdx
 @@ -198,7 +198,7 @@ Word（`.docx`）、Excel（`.xlsx`、`.xls`）和壓縮檔（`.zip`、`.tar`、
@@ -1921,7 +1921,7 @@ index 9ed920236..fdf4945bb 100644
  
  - [登入與註冊](/auth-setup) — 登入方式與註冊限制。
 diff --git a/apps/docs/content/docs/environment-variables.zh.mdx b/apps/docs/content/docs/environment-variables.zh.mdx
-index d8abdd3fd..8421aca2d 100644
+index 9e21af7e6..6e8cb8c27 100644
 --- a/apps/docs/content/docs/environment-variables.zh.mdx
 +++ b/apps/docs/content/docs/environment-variables.zh.mdx
 @@ -198,7 +198,7 @@ Word（`.docx`）、Excel（`.xlsx`、`.xls`）和压缩包（`.zip`、`.tar`、
@@ -3503,28 +3503,19 @@ index 5922a3924..63de2ee48 100644
      }
    }
 diff --git a/packages/core/auth/store.ts b/packages/core/auth/store.ts
-index f2af9ccc7..eef1027af 100644
+index 0a12fbba6..26c12a0c1 100644
 --- a/packages/core/auth/store.ts
 +++ b/packages/core/auth/store.ts
-@@ -88,7 +88,7 @@ export function createAuthStore(options: AuthStoreOptions) {
-         api.setToken(token);
-       }
-       onLogin?.();
--      identifyAnalytics(user.id, { email: user.email, name: user.name });
-+      identifyAnalytics(user.id);
-       set({ user, isLoading: false, status: "authenticated", expired: false, accessNotAllowed: false });
-       return user;
-     },
-@@ -100,7 +100,7 @@ export function createAuthStore(options: AuthStoreOptions) {
-         api.setToken(token);
-       }
-       onLogin?.();
--      identifyAnalytics(user.id, { email: user.email, name: user.name });
-+      identifyAnalytics(user.id);
-       set({ user, isLoading: false, status: "authenticated", expired: false, accessNotAllowed: false });
-       return user;
-     },
-@@ -110,7 +110,7 @@ export function createAuthStore(options: AuthStoreOptions) {
+@@ -78,7 +78,7 @@ export function createAuthStore(options: AuthStoreOptions) {
+       api.setToken(token);
+     }
+     onLogin?.();
+-    identifyAnalytics(user.id, { email: user.email, name: user.name });
++    identifyAnalytics(user.id);
+     store.setState({ user, isLoading: false, status: "authenticated", expired: false, accessNotAllowed: false });
+     return user;
+   }
+@@ -120,7 +120,7 @@ export function createAuthStore(options: AuthStoreOptions) {
        api.setToken(token);
        const user = await api.getMe();
        onLogin?.();
@@ -3619,7 +3610,7 @@ index 1e8c331ad..7a3ffaf62 100644
 +  return typeof location !== "undefined" ? bucketDiagnosticPath(location.pathname) : undefined;
  }
 diff --git a/packages/core/platform/auth-initializer.test.tsx b/packages/core/platform/auth-initializer.test.tsx
-index dbc4e51e4..3f45c809a 100644
+index c53e236d4..a6d33f145 100644
 --- a/packages/core/platform/auth-initializer.test.tsx
 +++ b/packages/core/platform/auth-initializer.test.tsx
 @@ -4,6 +4,7 @@
@@ -3630,7 +3621,7 @@ index dbc4e51e4..3f45c809a 100644
  import { setApiInstance } from "../api";
  import { ApiClient, ApiError } from "../api/client";
  import { configStore } from "../config";
-@@ -136,6 +137,12 @@ afterEach(() => {
+@@ -138,6 +139,12 @@ afterEach(() => {
  });
  
  describe("AuthInitializer recovery", () => {
@@ -3644,10 +3635,10 @@ index dbc4e51e4..3f45c809a 100644
      renderInitializer({ api: makeApiWithConfigResponse({
        daemon_server_url: " https://api.example.com/// ",
 diff --git a/packages/core/platform/auth-initializer.tsx b/packages/core/platform/auth-initializer.tsx
-index f8691ec57..844fdad4d 100644
+index d546e3928..484e142fc 100644
 --- a/packages/core/platform/auth-initializer.tsx
 +++ b/packages/core/platform/auth-initializer.tsx
-@@ -254,7 +254,7 @@ export function AuthInitializer({
+@@ -279,7 +279,7 @@ export function AuthInitializer({
          expired: false,
          accessNotAllowed: false,
        });
@@ -4529,10 +4520,10 @@ index f968796eb..48a1f4cd9 100644
  	orig := updateDownloadTimeout
  	updateDownloadTimeout = 0
 diff --git a/server/cmd/server/router.go b/server/cmd/server/router.go
-index 97e2e141b..f3a00e76d 100644
+index 211f01006..e378e1305 100644
 --- a/server/cmd/server/router.go
 +++ b/server/cmd/server/router.go
-@@ -2018,7 +2018,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
+@@ -2050,7 +2050,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
  	// /v1 prevents the Public API from accepting session cookies.
  	r.Group(func(r chi.Router) {
  		r.Use(apiRateLimiter.AuthFailures)
@@ -4541,7 +4532,7 @@ index 97e2e141b..f3a00e76d 100644
  		r.Use(apiRateLimiter.Middleware)
  		r.Route(pluginBridgePrefix, func(r chi.Router) {
  			registerPluginActionRoutes(r, h)
-@@ -2030,7 +2030,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
+@@ -2062,7 +2062,7 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
  
  	r.Group(func(r chi.Router) {
  		r.Use(apiRateLimiter.AuthFailures)
@@ -5400,7 +5391,7 @@ index ad7f54f63..5cbfd1c43 100644
  
  	d.tryAutoUpdate(context.Background())
 diff --git a/server/internal/daemon/daemon.go b/server/internal/daemon/daemon.go
-index 4333b5083..a5dcdac2d 100644
+index 2d91bb8ec..6e6d31887 100644
 --- a/server/internal/daemon/daemon.go
 +++ b/server/internal/daemon/daemon.go
 @@ -967,9 +967,8 @@ type Daemon struct {
@@ -5440,10 +5431,10 @@ index 4333b5083..a5dcdac2d 100644
  	out, err := cli.UpdateViaDownload(targetVersion)
  	if err != nil {
 diff --git a/server/internal/daemon/health.go b/server/internal/daemon/health.go
-index ea5fcf101..794a7814b 100644
+index 6cf77d5cf..0ab3d2b36 100644
 --- a/server/internal/daemon/health.go
 +++ b/server/internal/daemon/health.go
-@@ -505,8 +505,7 @@ func (d *Daemon) repoCheckoutAuthErrorMessage(result repoCheckoutAuthResult) str
+@@ -508,8 +508,7 @@ func (d *Daemon) repoCheckoutAuthErrorMessage(result repoCheckoutAuthResult) str
  	}
  	b.WriteString(" and will fail every time, not intermittently. List every copy on PATH with `")
  	b.WriteString(repoCheckoutListBinariesCommand())
@@ -5454,10 +5445,10 @@ index ea5fcf101..794a7814b 100644
  	// a promise about the bytes on disk now: the daemon deliberately supports a
  	// binary being replaced out of band while a restart is deferred (see
 diff --git a/server/internal/daemon/health_test.go b/server/internal/daemon/health_test.go
-index e6acd68af..a96ac7b69 100644
+index fe85c4abd..c5b161b84 100644
 --- a/server/internal/daemon/health_test.go
 +++ b/server/internal/daemon/health_test.go
-@@ -552,8 +552,7 @@ func TestRepoCheckoutRejectsMissingTaskCredential(t *testing.T) {
+@@ -578,8 +578,7 @@ func TestRepoCheckoutRejectsMissingTaskCredential(t *testing.T) {
  		}
  	}
  	// The endpoint serves Windows and Linux too, so the self-help commands must
@@ -5468,10 +5459,10 @@ index e6acd68af..a96ac7b69 100644
  		t.Fatalf("rejection body hardcodes a platform-specific upgrade command: %s", rec.Body.String())
  	}
 diff --git a/server/internal/handler/account_deletion.go b/server/internal/handler/account_deletion.go
-index 6281a794c..a73d43686 100644
+index 5505348ea..4e8fc3b5a 100644
 --- a/server/internal/handler/account_deletion.go
 +++ b/server/internal/handler/account_deletion.go
-@@ -573,7 +573,7 @@ func (h *Handler) DeleteAccount(w http.ResponseWriter, r *http.Request) {
+@@ -574,7 +574,7 @@ func (h *Handler) DeleteAccount(w http.ResponseWriter, r *http.Request) {
  		slog.Warn("failed to send account deleted email", "user_id", userID, "error", err)
  	}
  
@@ -5481,10 +5472,10 @@ index 6281a794c..a73d43686 100644
  
  	// The rest runs in the background on its own deadline; the cleanup job
 diff --git a/server/internal/handler/auth.go b/server/internal/handler/auth.go
-index c23d8c229..c064b1139 100644
+index f04364a5a..fdcba7bc3 100644
 --- a/server/internal/handler/auth.go
 +++ b/server/internal/handler/auth.go
-@@ -593,7 +593,7 @@ func (h *Handler) VerifyCode(w http.ResponseWriter, r *http.Request) {
+@@ -597,7 +597,7 @@ func (h *Handler) VerifyCode(w http.ResponseWriter, r *http.Request) {
  	}
  
  	// Set HttpOnly auth cookie (browser clients) + CSRF cookie.
@@ -5493,7 +5484,7 @@ index c23d8c229..c064b1139 100644
  		slog.Warn("failed to set auth cookies", "error", err)
  	}
  
-@@ -871,7 +871,7 @@ func (h *Handler) GoogleLogin(w http.ResponseWriter, r *http.Request) {
+@@ -879,7 +879,7 @@ func (h *Handler) GoogleLogin(w http.ResponseWriter, r *http.Request) {
  		return
  	}
  
@@ -5502,7 +5493,7 @@ index c23d8c229..c064b1139 100644
  		slog.Warn("failed to set auth cookies", "error", err)
  	}
  
-@@ -922,7 +922,7 @@ func (h *Handler) IssueCliToken(w http.ResponseWriter, r *http.Request) {
+@@ -930,7 +930,7 @@ func (h *Handler) IssueCliToken(w http.ResponseWriter, r *http.Request) {
  }
  
  func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
@@ -5512,10 +5503,10 @@ index c23d8c229..c064b1139 100644
  }
  
 diff --git a/server/internal/handler/handler.go b/server/internal/handler/handler.go
-index 3e65b9f8c..a4b769a65 100644
+index 467888704..9213777f2 100644
 --- a/server/internal/handler/handler.go
 +++ b/server/internal/handler/handler.go
-@@ -118,8 +118,8 @@ type Config struct {
+@@ -119,8 +119,8 @@ type Config struct {
  	// from PublicURL because split app/API deployments use different origins.
  	AppURL string
  	// TrustedProxies are CIDRs whose source IP we trust to set

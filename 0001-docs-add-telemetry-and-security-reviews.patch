@@ -1,7 +1,7 @@
-From 74ee03dd91430912344d8adf1e7a5aa7b183dd05 Mon Sep 17 00:00:00 2001
+From e9c41b2faeff07ec8c49dd036ffd2f83eeba44af Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 15:44:49 +0100
-Subject: [PATCH 01/24] docs: add telemetry and security reviews
+Subject: [PATCH 01/26] docs: add telemetry and security reviews
 
 - Static reviews of telemetry, exfiltration, and broader posture, recorded at upstream a0f19877d.
 ---
@@ -589,7 +589,7 @@ index 000000000..f0ac98659
 +- The `telemetry.multica.ai` receiver is not in this repository, so receiver-side logging/retention was not auditable.
 +- This is not a full penetration test: authorization matrices, business-logic flaws, and the entire plugin/integration surface were reviewed only at the points relevant to telemetry, egress, and the controls above.
 
-base-commit: a1b38eb190cb0c5f07378279d05f3f5960c37cc8
+base-commit: 3c2aec8b4c038dd8c7dd0afe4885d64913f470f2
 -- 
 2.98.0
 

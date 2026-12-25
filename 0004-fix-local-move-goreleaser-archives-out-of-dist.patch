@@ -1,7 +1,7 @@
-From a23f232e26085b7a2de08e328e07630c9d50746f Mon Sep 17 00:00:00 2001
+From dc12da111f459c875e39b95ce6062654cd3a66f4 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 15:46:41 +0100
-Subject: [PATCH 04/24] fix(local): move goreleaser archives out of dist
+Subject: [PATCH 04/26] fix(local): move goreleaser archives out of dist
 
 - goreleaser 2.14 has no --dist flag; keep the upstream output path and move only the release files.
 ---

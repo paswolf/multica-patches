@@ -1,7 +1,7 @@
-From cf1d961488985e53322c0d0184a4963fd7d118dd Mon Sep 17 00:00:00 2001
+From 684d4362a1183e937969ddc077a594365b72ff19 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 15:47:48 +0100
-Subject: [PATCH 05/24] fix(local): skip GitHub changelog generation for local
+Subject: [PATCH 05/26] fix(local): skip GitHub changelog generation for local
  CLI builds
 
 - GoReleaser otherwise calls the compare API and fails without credentials.

@@ -1,7 +1,7 @@
-From f589bbbedbf5aec27ca4052cca4a1e412b45c749 Mon Sep 17 00:00:00 2001
+From ff56d0446a764e90d77182cb68e16164b99a5ec8 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 14:00:02 +0100
-Subject: [PATCH 11/24] chore: link GHCR packages to the fork repository
+Subject: [PATCH 11/26] chore: link GHCR packages to the fork repository
 
 - Container images carry org.opencontainers.image.source so GHCR associates new versions with paswolf/multica.
 - The chart carries the same OCI annotation.
@@ -13,7 +13,7 @@ Subject: [PATCH 11/24] chore: link GHCR packages to the fork repository
  4 files changed, 11 insertions(+)
 
 diff --git a/Dockerfile b/Dockerfile
-index fb8293f40..c393b5210 100644
+index 9db4eead0..ac0d8ef93 100644
 --- a/Dockerfile
 +++ b/Dockerfile
 @@ -36,6 +36,9 @@ RUN --mount=type=cache,target=/root/.cache/go-build \

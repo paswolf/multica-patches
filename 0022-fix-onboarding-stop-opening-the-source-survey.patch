@@ -1,7 +1,7 @@
-From 5580960b1892f1ac9b2b0112186b6c25e9cd9ae3 Mon Sep 17 00:00:00 2001
+From a91d1b820b1527d19782b6f623c800fda637279a Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sun, 20 Dec 2026 12:26:16 +0100
-Subject: [PATCH 22/24] fix(onboarding): stop opening the source survey
+Subject: [PATCH 22/26] fix(onboarding): stop opening the source survey
 
 Stub SourceBackfillModal in the onboarding barrel, which the web and
 desktop shells mount it through, so "How did you hear about Multica?"
@@ -15,7 +15,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  2 files changed, 7 insertions(+), 2 deletions(-)
 
 diff --git a/packages/views/billing/launch-offer-coordination.test.tsx b/packages/views/billing/launch-offer-coordination.test.tsx
-index a4678f63f..36df3b152 100644
+index b4168b8f2..610a82c60 100644
 --- a/packages/views/billing/launch-offer-coordination.test.tsx
 +++ b/packages/views/billing/launch-offer-coordination.test.tsx
 @@ -12,7 +12,7 @@ import { notificationPreferenceKeys } from "@multica/core/notification-preferenc

@@ -1,0 +1,29 @@
+From 576f97e4983bc64993450a6fdd4670550c54bb12 Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Fri, 25 Dec 2026 10:59:16 +0100
+Subject: [PATCH 25/26] test(search): keep the snooze control test off a fixed
+ date
+
+The test pinned snoozed_until to 2026-12-25T09:00:00Z, which passed once
+that time elapsed. Apply the same one-line fix upstream shipped in 62f74502c
+(release 0.17.4, MUL-12282) as a named local commit on top of v0.17.3.
+---
+ packages/views/search/search-command.test.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/packages/views/search/search-command.test.tsx b/packages/views/search/search-command.test.tsx
+index 62f2fa29a..7c3124edb 100644
+--- a/packages/views/search/search-command.test.tsx
++++ b/packages/views/search/search-command.test.tsx
+@@ -1505,7 +1505,7 @@ describe("SearchCommand", () => {
+         {
+           issue_id: issue.id,
+           item_id: "inbox-1",
+-          snoozed_until: "2026-12-25T09:00:00Z",
++          snoozed_until: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+           standalone: true,
+         },
+       ]);
+-- 
+2.98.0
+

@@ -1,0 +1,29 @@
+From f1bb4f020699989feb1ade8d699484afd4d123fa Mon Sep 17 00:00:00 2001
+From: Wolfram Huesken <woh@m18.io>
+Date: Fri, 25 Dec 2026 11:02:47 +0100
+Subject: [PATCH 26/26] fix(auth): pass request and trusted proxies on
+ two-factor sign-in
+
+Upstream v0.17.3's new two-factor session writer called SetAuthCookies with
+the pre-fork signature. Pass r and h.cfg.TrustedProxies like the other
+sign-in paths so session cookies keep the fork's Secure and CSRF rules.
+---
+ server/internal/handler/two_factor.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/server/internal/handler/two_factor.go b/server/internal/handler/two_factor.go
+index 41a7ed9c1..7e6ed176a 100644
+--- a/server/internal/handler/two_factor.go
++++ b/server/internal/handler/two_factor.go
+@@ -1544,7 +1544,7 @@ func (h *Handler) writeSession(w http.ResponseWriter, r *http.Request, user db.U
+ 		writeError(w, http.StatusInternalServerError, "failed to generate token")
+ 		return false
+ 	}
+-	if err := auth.SetAuthCookies(w, tokenString); err != nil {
++	if err := auth.SetAuthCookies(w, r, tokenString, h.cfg.TrustedProxies); err != nil {
+ 		slog.Warn("failed to set auth cookies", "error", err)
+ 	}
+ 	if h.CFSigner != nil {
+-- 
+2.98.0
+

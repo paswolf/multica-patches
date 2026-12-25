@@ -1,7 +1,7 @@
-From 8cde612366d233467f7a18467411f4f43f87e3cd Mon Sep 17 00:00:00 2001
+From 133a5a48aa558b6f62913362dfe31b5425b8b3f2 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Fri, 11 Dec 2026 15:44:50 +0100
-Subject: [PATCH 02/24] chore(local): disable automatic workflows
+Subject: [PATCH 02/26] chore(local): disable automatic workflows
 
 - Every workflow is manual dispatch only; promote-release keeps workflow_call.
 - No push, pull_request, or schedule trigger can start a run in this fork.

@@ -1,7 +1,7 @@
-From b5a245ef56b3299bb41e6dd92f256bd8ff36c177 Mon Sep 17 00:00:00 2001
+From f82c77be8bacbc35bd7486b7925c27dc4003c09f Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 12:54:33 +0100
-Subject: [PATCH 09/24] fix(privacy): honor DO_NOT_TRACK for client usage
+Subject: [PATCH 09/26] fix(privacy): honor DO_NOT_TRACK for client usage
  collection
 
 - The Helm chart now defaults to DO_NOT_TRACK=1 and disables the VCS integration surface.
@@ -55,7 +55,7 @@ index ec50a93f2..5908dcb3f 100644
      # registryUrl points it at another registry's index.json. Empty keeps the
      # official registry.
 diff --git a/server/cmd/server/main.go b/server/cmd/server/main.go
-index b124d2dde..3d329d3e8 100644
+index 1c58ba5a0..8685dc44b 100644
 --- a/server/cmd/server/main.go
 +++ b/server/cmd/server/main.go
 @@ -807,6 +807,7 @@ func main() {
@@ -67,7 +67,7 @@ index b124d2dde..3d329d3e8 100644
  	// member_delegation_day exists only for self-host telemetry; DO_NOT_TRACK
  	// stops writing it as well as sending the snapshot.
 diff --git a/server/cmd/server/router.go b/server/cmd/server/router.go
-index 5291fdb50..0090e33e4 100644
+index e4cc1e754..6ebdf7ec3 100644
 --- a/server/cmd/server/router.go
 +++ b/server/cmd/server/router.go
 @@ -261,6 +261,10 @@ func NewRouter(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus, analytics
@@ -81,7 +81,7 @@ index 5291fdb50..0090e33e4 100644
  	// AgentSecrets seals agent env / args / MCP config at rest. Nil keeps
  	// plaintext storage; main loads it with loadAgentSecrets.
  	AgentSecrets        *agentsecret.Codec
-@@ -2079,7 +2083,16 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
+@@ -2128,7 +2132,16 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
  		r.Post("/api/auth/refresh", h.RefreshSession)
  		r.Post("/api/upload-file", h.UploadFile)
  		r.Post("/api/feedback", h.CreateFeedback)

@@ -1,7 +1,7 @@
-From 7f4618ce7bdb4a3d4791a8cfeb02fc4c95de27d5 Mon Sep 17 00:00:00 2001
+From dd447ad23382a389f45a76ab18729f29dbea216a Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sun, 13 Dec 2026 14:53:59 +0100
-Subject: [PATCH 16/24] docs: add a lean variant to the production designs
+Subject: [PATCH 16/26] docs: add a lean variant to the production designs
 
 Both AWS designs gain a lean variant and recommend it as the starting
 point: one backend replica without Valkey, a Single-AZ db.t4g.medium,

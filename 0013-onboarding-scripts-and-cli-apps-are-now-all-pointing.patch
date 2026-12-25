@@ -1,7 +1,7 @@
-From 05af08bd96054d769bc8e0a07cdbbb1d9aad4350 Mon Sep 17 00:00:00 2001
+From 0a47d36e4e2cd0d408baeebde02896c20a135ea2 Mon Sep 17 00:00:00 2001
 From: Wolfram Huesken <woh@m18.io>
 Date: Sat, 12 Dec 2026 22:05:26 +0100
-Subject: [PATCH 13/24] onboarding scripts and cli apps are now all pointing to
+Subject: [PATCH 13/26] onboarding scripts and cli apps are now all pointing to
  our fork
 
 ---
